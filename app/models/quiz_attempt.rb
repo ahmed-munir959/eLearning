@@ -25,6 +25,7 @@ class QuizAttempt < ApplicationRecord
   scope :for_quiz, ->(quiz) { where(quiz: quiz) }
   scope :for_enrollment, ->(enrollment) { where(enrollment: enrollment) }
   scope :latest_first, -> { order(created_at: :desc) }
+  scope :ordered, -> { order(:created_at) } 
   
   # ===== INSTANCE METHODS =====
   def successful?

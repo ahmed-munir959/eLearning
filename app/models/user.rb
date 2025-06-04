@@ -22,6 +22,10 @@ class User < ApplicationRecord
   # Instructor-specific validations
   validates :bio, :expertise, presence: true, if: :instructor?
   
+  # ===== SCOPES =====
+  scope :instructor, -> { where(role: 'instructor') }
+  scope :student, -> { where(role: 'student') }
+  
   # ===== CALLBACKS =====
   before_validation :set_login
   
