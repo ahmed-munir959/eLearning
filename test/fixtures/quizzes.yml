@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  position_after_video: 1
+  problem_statement: MyText
+  sample_input: MyText
+  sample_output: MyText
+  section: one
+
+two:
+  title: MyString
+  description: MyText
+  position_after_video: 1
+  problem_statement: MyText
+  sample_input: MyText
+  sample_output: MyText
+  section: two

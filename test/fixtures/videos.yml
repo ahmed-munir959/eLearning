@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  video_file_path: MyString
+  posi: MyString
+
+two:
+  title: MyString
+  description: MyText
+  video_file_path: MyString
+  posi: MyString

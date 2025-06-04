@@ -1,0 +1,83 @@
+<!-- app/views/student/dashboard.html.erb -->
+<div class="min-h-screen bg-gray-100">
+  <!-- Header -->
+  <nav class="bg-green-600 text-white p-4">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold">Student Dashboard</h1>
+      <div class="flex items-center space-x-4">
+        <span>Welcome, <%= current_user.first_name %> <%= current_user.last_name %></span>
+        <%= link_to "Logout", destroy_user_session_path, data: { "turbo-method": :delete }, 
+            class: "bg-red-600 px-4 py-2 rounded hover:bg-red-700" %>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container mx-auto p-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <!-- Profile Card -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold mb-4">Your Profile</h3>
+        <div class="space-y-2">
+          <p><strong>Name:</strong> <%= current_user.first_name %> <%= current_user.last_name %></p>
+          <p><strong>Email:</strong> <%= current_user.email %></p>
+          <p><strong>Phone:</strong> <%= current_user.phone_number %></p>
+          <p><strong>Country:</strong> <%= current_user.country %></p>
+          <p><strong>Role:</strong> <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-sm">Student</span></p>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+        <div class="space-y-3">
+          <button class="w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700">
+            Browse Courses
+          </button>
+          <button class="w-full bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700">
+            My Enrollments
+          </button>
+          <button class="w-full bg-purple-600 text-white py-2 px-4 rounded hover:bg-purple-700">
+            My Progress
+          </button>
+        </div>
+      </div>
+
+      <!-- Learning Stats -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold mb-4">Learning Statistics</h3>
+        <div class="space-y-3">
+          <div class="flex justify-between">
+            <span>Enrolled Courses:</span>
+            <span class="font-bold">0</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Completed Courses:</span>
+            <span class="font-bold">0</span>
+          </div>
+          <div class="flex justify-between">
+            <span>In Progress:</span>
+            <span class="font-bold">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Courses -->
+    <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+      <h3 class="text-lg font-semibold mb-4">My Courses</h3>
+      <div class="text-gray-500 text-center py-8">
+        You haven't enrolled in any courses yet. Browse available courses to get started!
+      </div>
+    </div>
+
+    <!-- Recommended Courses -->
+    <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+      <h3 class="text-lg font-semibold mb-4">Recommended Courses</h3>
+      <div class="text-gray-500 text-center py-8">
+        Course recommendations will appear here once courses are available.
+      </div>
+    </div>
+  </div>
+</div>

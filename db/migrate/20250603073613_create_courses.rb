@@ -1,0 +1,13 @@
+class CreateCourses < ActiveRecord::Migration[8.0]
+  def change
+    create_table :courses do |t|
+      t.string :title
+      t.text :description
+      t.string :course_image
+      t.string :status
+      t.references :instructor, null: false, foreign_key: { to_table: :users }
+
+      t.timestamps
+    end
+  end
+end

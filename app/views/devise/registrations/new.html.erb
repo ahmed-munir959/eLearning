@@ -1,0 +1,149 @@
+<!-- app/views/devise/registrations/new.html.erb -->
+<div class="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+  <div class="bg-white w-full max-w-md p-8 rounded-lg shadow-md">
+    <h2 class="text-2xl font-bold text-center mb-6">Sign up</h2>
+
+    <!-- Flash Messages -->
+    <% if notice %>
+      <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+        <%= notice %>
+      </div>
+    <% end %>
+
+    <% if alert %>
+      <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+        <%= alert %>
+      </div>
+    <% end %>
+    
+    <!-- DEBUG: Show submitted parameters -->
+    <% if params[:user].present? %>
+      <div class="bg-yellow-100 p-4 mb-4 rounded">
+        <h3 class="font-bold">Debug - Submitted Parameters:</h3>
+        <pre class="text-xs"><%= params[:user].inspect %></pre>
+      </div>
+    <% end %>
+
+    <!-- DEBUG: Show validation errors -->
+    <% if resource.errors.any? %>
+      <div class="bg-red-100 p-4 mb-4 rounded">
+        <h3 class="font-bold text-red-800">Validation Errors (<%= resource.errors.count %>):</h3>
+        <ul class="text-red-700 text-sm">
+          <% resource.errors.full_messages.each do |message| %>
+            <li>• <%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "space-y-4" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+
+      <!-- First Name Field -->
+      <div>
+        <%= f.label :first_name, class: "block text-sm font-medium text-gray-700" %>
+        <div class="mt-1">
+          <%= f.text_field :first_name,
+                autofocus: true,
+                class: "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" %>
+        </div>
+      </div>
+
+      <!-- Last Name Field -->
+      <div>
+        <%= f.label :last_name, class: "block text-sm font-medium text-gray-700" %>
+        <div class="mt-1">
+          <%= f.text_field :last_name,
+                class: "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" %>
+        </div>
+      </div>
+
+      <!-- Email Field -->
+      <div>
+        <%= f.label :email, class: "block text-sm font-medium text-gray-700" %>
+        <div class="mt-1">
+          <%= f.email_field :email,
+                autocomplete: "email",
+                class: "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" %>
+        </div>
+      </div>
+
+      <!-- Phone Field -->
+      <div>
+        <%= f.label :phone_number, "Phone Number", class: "block text-sm font-medium text-gray-700" %>
+        <div class="mt-1">
+          <%= f.telephone_field :phone_number,
+                class: "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" %>
+        </div>
+      </div>
+
+      <!-- Country Field -->
+      <div>
+        <%= f.label :country, class: "block text-sm font-medium text-gray-700" %>
+        <div class="mt-1">
+          <%= f.select :country, 
+                options_for_select([
+                  ['United States', 'US'],
+                  ['Canada', 'CA'],
+                  ['United Kingdom', 'UK'],
+                  ['Pakistan', 'PK'],
+                  ['India', 'IN'],
+                  ['Australia', 'AU'],
+                  ['Germany', 'DE'],
+                  ['France', 'FR'],
+                  ['Other', 'Other']
+                ]),
+                { prompt: 'Select Country' },
+                { class: "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" } %>
+        </div>
+      </div>
+
+      <!-- Role Field -->
+      <div>
+        <%= f.label :role, class: "block text-sm font-medium text-gray-700" %>
+        <div class="mt-1">
+          <%= f.select :role, 
+                options_for_select([
+                  ['As a Student', 'student'],
+                  ['As an Instructor', 'instructor']
+                ]),
+                { prompt: 'Select your role' },
+                { class: "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" } %>
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div>
+        <%= f.label :password, class: "block text-sm font-medium text-gray-700" %>
+        <% if @minimum_password_length %>
+          <em class="text-sm text-gray-500">(<%= @minimum_password_length %> characters minimum)</em>
+        <% end %>
+        <div class="mt-1">
+          <%= f.password_field :password,
+                autocomplete: "new-password",
+                class: "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" %>
+        </div>
+      </div>
+
+      <!-- Password Confirmation Field -->
+      <div>
+        <%= f.label :password_confirmation, class: "block text-sm font-medium text-gray-700" %>
+        <div class="mt-1">
+          <%= f.password_field :password_confirmation,
+                autocomplete: "new-password",
+                class: "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" %>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div>
+        <%= f.submit "Sign up",
+              class: "w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+      </div>
+    <% end %>
+
+    <div class="mt-4 text-center text-sm text-gray-600">
+      <%= render "devise/shared/links" %>
+    </div>
+  </div>
+</div>
