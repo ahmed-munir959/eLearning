@@ -1,4 +1,63 @@
-<div>
-  <h1 class="font-bold text-4xl">Videos#index</h1>
-  <p>Find me in app/views/videos/index.html.erb</p>
+# app/views/videos/index.html.erb
+<div class="p-4">
+  <div class="flex justify-between items-center mb-4">
+    <h1 class="text-2xl font-bold">Videos - <%= @section.title %></h1>
+    <% if current_user.instructor? %>
+      <%= link_to "Add Video", new_course_section_video_path(@course, @section), class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
+    <% end %>
+  </div>
+
+  <nav class="mb-4">
+    <%= link_to @course.title, @course, class: "text-blue-500 hover:underline" %> > 
+    <%= link_to @section.title, [@course, @section], class: "text-blue-500 hover:underline" %> > 
+    <span>Videos</span>
+  </nav>
+
+  <% if @videos.any? %>
+    <div class="space-y-4">
+      <% @videos.each do |video| %>
+        <div class="border rounded p-4 bg-white shadow">
+          <div class="flex justify-between items-start">
+            <div class="flex-1">
+              <h3 class="text-lg font-semibold mb-2">
+                <%= link_to video.title, [@course, @section, video], class: "text-blue-600 hover:underline" %>
+              </h3>
+              <% if video.description.present? %>
+                <p class="text-gray-600 mb-2"><%= truncate(video.description, length: 100) %></p>
+              <% end %>
+              <div class="text-sm text-gray-500">
+                Position: <%= video.position %>
+                <% if current_user.student? && @video_progresses[video.id] %>
+                  | <span class="<%= @video_progresses[video.id].completed? ? 'text-green-600' : 'text-yellow-600' %>">
+                    <%= @video_progresses[video.id].completed? ? 'Completed' : 'In Progress' %>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+            
+            <% if current_user.instructor? %>
+              <div class="flex space-x-2 ml-4">
+                <%= link_to "Edit", edit_course_section_video_path(@course, @section, video), class: "text-blue-500 hover:underline text-sm" %>
+                <%= link_to "Delete", [@course, @section, video], method: :delete, 
+                    confirm: "Are you sure?", class: "text-red-500 hover:underline text-sm" %>
+                <% unless video.position == 1 %>
+                  <%= link_to "↑", move_up_course_section_video_path(@course, @section, video), method: :patch, class: "text-gray-500 hover:text-gray-700" %>
+                <% end %>
+                <% unless video.position == @videos.maximum(:position) %>
+                  <%= link_to "↓", move_down_course_section_video_path(@course, @section, video), method: :patch, class: "text-gray-500 hover:text-gray-700" %>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-8 text-gray-500">
+      <p>No videos yet.</p>
+      <% if current_user.instructor? %>
+        <%= link_to "Add the first video", new_course_section_video_path(@course, @section), class: "text-blue-500 hover:underline" %>
+      <% end %>
+    </div>
+  <% end %>
 </div>

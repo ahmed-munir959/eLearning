@@ -1,4 +1,84 @@
-<div>
-  <h1 class="font-bold text-4xl">Quizzes#index</h1>
-  <p>Find me in app/views/quizzes/index.html.erb</p>
+
+<div class="container mx-auto p-4">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Quizzes - <%= @section.title %></h1>
+    <% if current_user.instructor? %>
+      <%= link_to "New Quiz", new_course_section_quiz_path(@course, @section), class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
+    <% end %>
+  </div>
+
+  <nav class="mb-4">
+    <%= link_to @course.title, @course, class: "text-blue-500 hover:underline" %> >
+    <%= link_to @section.title, [@course, @section], class: "text-blue-500 hover:underline" %> >
+    Quizzes
+  </nav>
+
+  <% if @quizzes.any? %>
+    <% if current_user.instructor? %>
+      <!-- Instructor View -->
+      <div class="space-y-4">
+        <% @quiz_stats.each do |stat| %>
+          <div class="border rounded-lg p-4">
+            <div class="flex justify-between items-start">
+              <div class="flex-1">
+                <h3 class="text-lg font-semibold mb-2">
+                  <%= link_to stat[:quiz].title, [@course, @section, stat[:quiz]], class: "text-blue-600 hover:underline" %>
+                </h3>
+                <p class="text-gray-600 mb-2"><%= stat[:quiz].description %></p>
+                <div class="flex space-x-4 text-sm text-gray-500">
+                  <span><%= stat[:total_attempts] %> attempts</span>
+                  <span><%= stat[:success_rate] %>% success rate</span>
+                  <span><%= stat[:students_attempted] %> unique students</span>
+                </div>
+              </div>
+              <div class="flex space-x-2">
+                <%= link_to "View", [@course, @section, stat[:quiz]], class: "bg-gray-500 text-white px-3 py-1 rounded text-sm hover:bg-gray-600" %>
+                <%= link_to "Edit", edit_course_section_quiz_path(@course, @section, stat[:quiz]), class: "bg-yellow-500 text-white px-3 py-1 rounded text-sm hover:bg-yellow-600" %>
+                <%= link_to "Results", results_course_section_quiz_path(@course, @section, stat[:quiz]), class: "bg-green-500 text-white px-3 py-1 rounded text-sm hover:bg-green-600" %>
+                <%= link_to "Delete", [@course, @section, stat[:quiz]], method: :delete, 
+                    confirm: "Are you sure?", 
+                    class: "bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600" %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <!-- Student View -->
+      <div class="space-y-4">
+        <% @quizzes.each do |quiz| %>
+          <div class="border rounded-lg p-4">
+            <div class="flex justify-between items-center">
+              <div class="flex-1">
+                <h3 class="text-lg font-semibold mb-2">
+                  <%= link_to quiz.title, [@course, @section, quiz], class: "text-blue-600 hover:underline" %>
+                </h3>
+                <p class="text-gray-600 mb-2"><%= quiz.description %></p>
+                <% if @attempts_by_quiz[quiz.id] %>
+                  <% attempt = @attempts_by_quiz[quiz.id].first %>
+                  <span class="inline-block bg-green-100 text-green-800 px-2 py-1 rounded text-sm">
+                    Attempted - <%= attempt.attempted? ? "Completed" : "In Progress" %>
+                  </span>
+                <% else %>
+                  <span class="inline-block bg-gray-100 text-gray-800 px-2 py-1 rounded text-sm">
+                    Not Attempted
+                  </span>
+                <% end %>
+              </div>
+              <div>
+                <%= link_to "View Quiz", [@course, @section, quiz], class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="text-center py-8">
+      <p class="text-gray-500 mb-4">No quizzes available in this section.</p>
+      <% if current_user.instructor? %>
+        <%= link_to "Create First Quiz", new_course_section_quiz_path(@course, @section), class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
+      <% end %>
+    </div>
+  <% end %>
 </div>

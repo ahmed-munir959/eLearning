@@ -19,9 +19,6 @@ class User < ApplicationRecord
   validates :first_name, :last_name, :country, :role, presence: true
   validates :role, inclusion: { in: ['student', 'instructor'] }
   
-  # Instructor-specific validations
-  validates :bio, :expertise, presence: true, if: :instructor?
-  
   # ===== SCOPES =====
   scope :instructor, -> { where(role: 'instructor') }
   scope :student, -> { where(role: 'student') }

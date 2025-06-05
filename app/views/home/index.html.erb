@@ -3,10 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>eLearning Platform</title>
+  <title><%= @page_title || "eLearning Platform" %></title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-50">
+  <!-- Flash Messages -->
+  <% if notice %>
+    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+      <%= notice %>
+    </div>
+  <% end %>
+  <% if alert %>
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      <%= alert %>
+    </div>
+  <% end %>
+  <% flash.each do |type, message| %>
+    <% next if %w[notice alert].include?(type) %>
+    <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-4">
+      <%= message %>
+    </div>
+  <% end %>
+
   <!-- Main Container -->
   <div class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
     <!-- Navigation -->
@@ -20,52 +38,362 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
               </svg>
-              <span class="ml-2 text-2xl font-bold text-gray-900">eLearning</span>
+              <%= link_to root_path, class: "ml-2 text-2xl font-bold text-gray-900" do %>
+                eLearning
+              <% end %>
             </div>
           </div>
 
           <div class="flex items-center space-x-8">
-            <a href="#" class="text-gray-500 hover:text-gray-700 px-3 py-2 text-sm font-medium">Online Degrees</a>
-            <a href="#" class="text-gray-500 hover:text-gray-700 px-3 py-2 text-sm font-medium">Careers</a>
-            <%= link_to "Log in", new_user_session_path, class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium" %>
+            <% if user_signed_in? %>
+              <%= link_to "Dashboard", dashboard_path, class: "text-gray-500 hover:text-gray-700 px-3 py-2 text-sm font-medium" %>
+              <%= link_to "Search", search_path, class: "text-gray-500 hover:text-gray-700 px-3 py-2 text-sm font-medium" %>
+              <%= link_to "Profile", profile_path, class: "text-gray-500 hover:text-gray-700 px-3 py-2 text-sm font-medium" %>
+              <%= link_to "Logout", destroy_user_session_path, method: :delete, class: "bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm font-medium" %>
+            <% else %>
+              <%= link_to "About", about_path, class: "text-gray-500 hover:text-gray-700 px-3 py-2 text-sm font-medium" %>
+              <%= link_to "Contact", contact_path, class: "text-gray-500 hover:text-gray-700 px-3 py-2 text-sm font-medium" %>
+              <%= link_to "Log in", new_user_session_path, class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium" %>
+              <%= link_to "Sign up", new_user_registration_path, class: "bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm font-medium" %>
+            <% end %>
           </div>
         </div>
       </div>
     </nav>
 
-    <!-- Content directly below navbar -->
+    <!-- Content -->
     <div class="max-w-7xl mx-auto px-4 py-12">
-      <div class="text-center">
-        <h1 class="text-4xl font-bold text-gray-900">
-          Learn without <span class="text-blue-600">limits</span>
-        </h1>
-        <p class="mt-4 text-base text-gray-500">
-          Start, switch, or advance your career with more than 5,000 courses, Professional Certificates, and
-          degrees from world-class universities and companies.
-        </p>
-        <div class="mt-8 flex justify-center gap-4">
-          <a href="#" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded text-lg font-medium">
-            Start Learning Today
-          </a>
-          <a href="#" class="border border-gray-300 hover:border-gray-400 text-gray-700 px-8 py-3 rounded text-lg font-medium">
-            Browse Courses
-          </a>
-        </div>
-        
-        <!-- Interactive Learning Card -->
-        <div class="mt-12 flex justify-center">
-          <div class="bg-white rounded-lg shadow-xl p-6 max-w-sm">
-            <div class="flex items-center justify-center h-48 bg-gradient-to-br from-purple-400 to-blue-500 rounded-lg mb-6">
-              <svg class="h-24 w-24 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"
-                  d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
+      
+      <!-- Landing Page Content (for non-authenticated users) -->
+      <% if !defined?(@content_type) %>
+        <div class="text-center">
+          <h1 class="text-4xl font-bold text-gray-900">
+            Learn without <span class="text-blue-600">limits</span>
+          </h1>
+          <p class="mt-4 text-base text-gray-500">
+            Start, switch, or advance your career with more than 5,000 courses, Professional Certificates, and
+            degrees from world-class universities and companies.
+          </p>
+          <div class="mt-8 flex justify-center gap-4">
+            <%= link_to new_user_registration_path, class: "bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded text-lg font-medium" do %>
+              Start Learning Today
+            <% end %>
+            <%= link_to courses_path, class: "border border-gray-300 hover:border-gray-400 text-gray-700 px-8 py-3 rounded text-lg font-medium" do %>
+              Browse Courses
+            <% end %>
+          </div>
+          
+          <!-- Stats Section -->
+          <% if defined?(@stats) && @stats %>
+            <div class="mt-12 grid grid-cols-2 gap-8 md:grid-cols-4">
+              <div class="text-center">
+                <div class="text-2xl font-bold text-blue-600"><%= @stats[:total_courses] %></div>
+                <div class="text-sm text-gray-500">Courses</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-blue-600"><%= @stats[:total_instructors] %></div>
+                <div class="text-sm text-gray-500">Instructors</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-blue-600"><%= @stats[:total_students] %></div>
+                <div class="text-sm text-gray-500">Students</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-blue-600"><%= @stats[:total_enrollments] %></div>
+                <div class="text-sm text-gray-500">Enrollments</div>
+              </div>
             </div>
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">Interactive Learning</h3>
-            <p class="text-gray-600 text-sm">Engage with hands-on projects, quizzes, and real-world applications.</p>
+          <% end %>
+
+          <!-- Featured Courses -->
+          <% if defined?(@featured_courses) && @featured_courses&.any? %>
+            <div class="mt-16">
+              <h2 class="text-2xl font-bold text-gray-900 mb-8">Featured Courses</h2>
+              <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <% @featured_courses.each do |course| %>
+                  <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="h-48 bg-gradient-to-br from-purple-400 to-blue-500"></div>
+                    <div class="p-6">
+                      <h3 class="text-lg font-semibold text-gray-900 mb-2"><%= course.title %></h3>
+                      <p class="text-gray-600 text-sm mb-4"><%= truncate(course.description, length: 100) %></p>
+                      <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">By <%= course.instructor.full_name %></span>
+                        <%= link_to course_path(course), class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm" do %>
+                          View Course
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+      <!-- About Page Content -->
+      <% elsif @content_type == "about" %>
+        <div class="text-center">
+          <h1 class="text-4xl font-bold text-gray-900 mb-8">About Us</h1>
+          <div class="max-w-3xl mx-auto">
+            <p class="text-lg text-gray-600 mb-6">
+              Welcome to our eLearning platform, where knowledge meets innovation. We're dedicated to providing 
+              high-quality education accessible to everyone, everywhere.
+            </p>
+            <p class="text-gray-600 mb-6">
+              Our platform connects expert instructors with eager learners, creating a community of growth and 
+              continuous learning. Whether you're looking to advance your career, learn new skills, or explore 
+              your passions, we have something for you.
+            </p>
+            <div class="mt-8">
+              <%= link_to new_user_registration_path, class: "bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded text-lg font-medium" do %>
+                Join Our Community
+              <% end %>
+            </div>
           </div>
         </div>
-      </div>
+
+      <!-- Contact Page Content -->
+      <% elsif @content_type == "contact" %>
+        <div class="text-center">
+          <h1 class="text-4xl font-bold text-gray-900 mb-8">Contact Us</h1>
+          <div class="max-w-2xl mx-auto">
+            <p class="text-lg text-gray-600 mb-8">
+              Have questions? We'd love to hear from you. Get in touch with our team.
+            </p>
+            <div class="bg-white rounded-lg shadow-lg p-8">
+              <div class="space-y-6">
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-900">Email</h3>
+                  <p class="text-gray-600">support@elearning.com</p>
+                </div>
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-900">Phone</h3>
+                  <p class="text-gray-600">+1 (555) 123-4567</p>
+                </div>
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-900">Address</h3>
+                  <p class="text-gray-600">123 Learning Street<br>Education City, EC 12345</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <!-- Search Results -->
+      <% elsif @content_type == "search" %>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 mb-8">Search Results</h1>
+          
+          <!-- Search Form -->
+          <%= form_with url: search_path, method: :get, class: "mb-8" do |form| %>
+            <div class="flex">
+              <%= form.text_field :q, value: @query, placeholder: "Search courses...", class: "flex-grow px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+              <%= form.submit "Search", class: "bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-r-lg" %>
+            </div>
+          <% end %>
+
+          <% if @query.present? %>
+            <p class="text-gray-600 mb-6">Search results for: "<%= @query %>"</p>
+            
+            <% if @results&.any? %>
+              <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <% @results.each do |course| %>
+                  <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="h-48 bg-gradient-to-br from-purple-400 to-blue-500"></div>
+                    <div class="p-6">
+                      <h3 class="text-lg font-semibold text-gray-900 mb-2"><%= course.title %></h3>
+                      <p class="text-gray-600 text-sm mb-4"><%= truncate(course.description, length: 100) %></p>
+                      <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">
+                          <% if current_user.instructor? %>
+                            <%= pluralize(course.enrollments.count, 'student') %>
+                          <% else %>
+                            By <%= course.instructor.full_name %>
+                          <% end %>
+                        </span>
+                        <%= link_to course_path(course), class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm" do %>
+                          View Course
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <div class="text-center py-12">
+                <p class="text-gray-500">No courses found matching your search.</p>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+
+      <!-- Notifications -->
+      <% elsif @content_type == "notifications" %>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 mb-8">Notifications</h1>
+          
+          <% if @notifications&.any? %>
+            <div class="space-y-4">
+              <% @notifications.each do |notification| %>
+                <div class="bg-white rounded-lg shadow p-6">
+                  <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                      <% case notification[:type] %>
+                      <% when 'enrollment' %>
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                          <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                          </svg>
+                        </div>
+                      <% when 'quiz_attempt' %>
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                          <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                          </svg>
+                        </div>
+                      <% when 'course_completion' %>
+                        <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                          <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
+                          </svg>
+                        </div>
+                      <% else %>
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                          <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                          </svg>
+                        </div>
+                      <% end %>
+                    </div>
+                    <div class="ml-4 flex-1">
+                      <h3 class="text-sm font-medium text-gray-900"><%= notification[:title] %></h3>
+                      <p class="text-sm text-gray-500"><%= notification[:message] %></p>
+                      <div class="mt-2 flex items-center justify-between">
+                        <span class="text-xs text-gray-400"><%= time_ago_in_words(notification[:created_at]) %> ago</span>
+                        <% if notification[:url] %>
+                          <%= link_to "View", notification[:url], class: "text-xs text-blue-600 hover:text-blue-800" %>
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="text-center py-12">
+              <p class="text-gray-500">No notifications to display.</p>
+            </div>
+          <% end %>
+        </div>
+
+      <!-- Profile -->
+      <% elsif @content_type == "profile" %>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 mb-8">Profile</h1>
+          
+          <div class="bg-white rounded-lg shadow-lg p-8">
+            <div class="flex items-center mb-8">
+              <div class="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center">
+                <svg class="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+              </div>
+              <div class="ml-6">
+                <h2 class="text-2xl font-bold text-gray-900"><%= @user.full_name %></h2>
+                <p class="text-gray-600"><%= @user.role.titleize %></p>
+                <p class="text-gray-500"><%= @user.email %></p>
+              </div>
+            </div>
+
+            <%= form_with model: @user, url: profile_path, class: "space-y-6" do |form| %>
+              <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div>
+                  <%= form.label :first_name, class: "block text-sm font-medium text-gray-700" %>
+                  <%= form.text_field :first_name, class: "mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+                </div>
+                <div>
+                  <%= form.label :last_name, class: "block text-sm font-medium text-gray-700" %>
+                  <%= form.text_field :last_name, class: "mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+                </div>
+                <div>
+                  <%= form.label :phone_number, class: "block text-sm font-medium text-gray-700" %>
+                  <%= form.telephone_field :phone_number, class: "mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+                </div>
+                <div>
+                  <%= form.label :country, class: "block text-sm font-medium text-gray-700" %>
+                  <%= form.text_field :country, class: "mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+                </div>
+              </div>
+
+              <% if @user.instructor? %>
+                <div>
+                  <%= form.label :bio, class: "block text-sm font-medium text-gray-700" %>
+                  <%= form.text_area :bio, rows: 4, class: "mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+                </div>
+                <div>
+                  <%= form.label :expertise, class: "block text-sm font-medium text-gray-700" %>
+                  <%= form.text_field :expertise, class: "mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+                </div>
+              <% end %>
+
+              <div class="flex justify-end">
+                <%= form.submit "Update Profile", class: "bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-medium" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+      <!-- Settings -->
+      <% elsif @content_type == "settings" %>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 mb-8">Settings</h1>
+          
+          <div class="bg-white rounded-lg shadow-lg p-8">
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Account Settings</h3>
+                <div class="space-y-4">
+                  <%= link_to edit_user_registration_path, class: "block p-4 border border-gray-200 rounded-lg hover:bg-gray-50" do %>
+                    <div>
+                      <h4 class="font-medium text-gray-900">Change Password</h4>
+                      <p class="text-sm text-gray-500">Update your account password</p>
+                    </div>
+                  <% end %>
+                  
+                  <%= link_to edit_user_registration_path, class: "block p-4 border border-gray-200 rounded-lg hover:bg-gray-50" do %>
+                    <div>
+                      <h4 class="font-medium text-gray-900">Email Settings</h4>
+                      <p class="text-sm text-gray-500">Manage your email preferences</p>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Privacy</h3>
+                <div class="space-y-4">
+                  <div class="p-4 border border-gray-200 rounded-lg">
+                    <h4 class="font-medium text-gray-900">Profile Visibility</h4>
+                    <p class="text-sm text-gray-500">Control who can see your profile information</p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Danger Zone</h3>
+                <div class="p-4 border border-red-200 rounded-lg bg-red-50">
+                  <h4 class="font-medium text-red-900">Delete Account</h4>
+                  <p class="text-sm text-red-600 mb-4">Once you delete your account, there is no going back.</p>
+                  <%= link_to "#", class: "bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm font-medium" do %>
+                    Delete Account
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
     </div>
   </div>
 </body>

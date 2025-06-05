@@ -1,4 +1,187 @@
-<div>
-  <h1 class="font-bold text-4xl">Enrollments#show</h1>
-  <p>Find me in app/views/enrollments/show.html.erb</p>
-</div>
+<% content_for :title, current_user.instructor? ? "Student Progress" : "Course Progress" %>
+
+
+<% if flash.any? %>
+  <div class="mb-4">
+    <% flash.each do |type, message| %>
+      <div class="p-3 mb-2 rounded <%= type == 'error' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800' %>">
+        <%= message %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<% if current_user.instructor? %>
+  
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold mb-2">Student Progress</h1>
+    <div class="text-gray-600 mb-4">
+      <strong><%= @student.full_name %></strong> in <strong><%= @course.title %></strong>
+    </div>
+    
+    
+    <div class="mb-4">
+      <%= link_to "← Back to Enrollments", course_enrollments_path(@course), class: "text-blue-600 hover:underline" %>
+    </div>
+
+    
+    <div class="bg-white border rounded p-6 mb-6">
+      <h2 class="text-lg font-semibold mb-4">Overall Progress</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <div class="mb-3">
+            <div class="flex justify-between mb-1">
+              <span class="text-sm text-gray-600">Videos Progress</span>
+              <span class="text-sm font-medium"><%= @course_progress[:videos_completed] %>/<%= @course_progress[:total_videos] %></span>
+            </div>
+            <div class="w-full bg-gray-200 rounded h-2">
+              <div class="bg-blue-600 h-2 rounded" style="width: <%= @course_progress[:total_videos] > 0 ? (@course_progress[:videos_completed].to_f / @course_progress[:total_videos] * 100) : 0 %>%"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="flex justify-between mb-1">
+              <span class="text-sm text-gray-600">Quizzes Progress</span>
+              <span class="text-sm font-medium"><%= @course_progress[:quizzes_attempted] %>/<%= @course_progress[:total_quizzes] %></span>
+            </div>
+            <div class="w-full bg-gray-200 rounded h-2">
+              <div class="bg-green-600 h-2 rounded" style="width: <%= @course_progress[:total_quizzes] > 0 ? (@course_progress[:quizzes_attempted].to_f / @course_progress[:total_quizzes] * 100) : 0 %>%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold text-blue-600 mb-1"><%= @course_progress[:progress_percentage] %>%</div>
+          <div class="text-sm text-gray-600">Overall Completion</div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="bg-white border rounded p-6">
+      <h2 class="text-lg font-semibold mb-4">Progress by Section</h2>
+      <div class="space-y-4">
+        <% @section_progress.each do |section_data| %>
+          <div class="border-l-4 border-blue-500 pl-4">
+            <h3 class="font-medium mb-2"><%= section_data[:section].title %></h3>
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <span class="text-gray-600">Videos:</span>
+                <span class="font-medium"><%= section_data[:videos_completed] %>/<%= section_data[:total_videos] %> completed</span>
+              </div>
+              <div>
+                <span class="text-gray-600">Quizzes:</span>
+                <span class="font-medium"><%= section_data[:quizzes_attempted] %>/<%= section_data[:total_quizzes] %> attempted</span>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    
+    <div class="mt-6 flex space-x-3">
+      <% unless @enrollment.completed? %>
+        <%= button_to "Mark as Complete", mark_complete_course_enrollment_path(@course, @enrollment), method: :patch, class: "bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700" %>
+      <% end %>
+      <%= button_to "Remove Student", [@course, @enrollment], method: :delete, class: "bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700", confirm: "Are you sure?" %>
+    </div>
+  </div>
+
+<% else %>
+  
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold mb-2"><%= @course.title %></h1>
+    <p class="text-gray-600 mb-4"><%= @course.description %></p>
+    
+    
+    <div class="mb-4">
+      <%= link_to "← My Enrollments", enrollments_path, class: "text-blue-600 hover:underline" %>
+    </div>
+
+    
+    <div class="bg-white border rounded p-6 mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-semibold">Your Progress</h2>
+        <div class="text-2xl font-bold text-blue-600"><%= @enrollment.progress_percentage %>%</div>
+      </div>
+      <div class="w-full bg-gray-200 rounded h-3">
+        <div class="bg-blue-600 h-3 rounded" style="width: <%= @enrollment.progress_percentage %>%"></div>
+      </div>
+    </div>
+
+    
+    <% if @next_video || @next_quiz %>
+      <div class="bg-blue-50 border rounded p-4 mb-6">
+        <h3 class="font-semibold mb-2">Continue Learning</h3>
+        <div class="flex space-x-3">
+          <% if @next_video %>
+            <%= link_to "Watch Next Video", [@course, @next_video.section, @next_video], class: "bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700" %>
+          <% end %>
+          <% if @next_quiz %>
+            <%= link_to "Take Next Quiz", [@course, @next_quiz.section, @next_quiz], class: "bg-green-600 text-white px-4 py-2 rounded text-sm hover:bg-green-700" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+
+    <div class="space-y-6">
+      <% @sections.each do |section| %>
+        <div class="bg-white border rounded p-6">
+          <h3 class="text-lg font-semibold mb-4"><%= section.title %></h3>
+          
+          
+          <% if section.videos.any? %>
+            <div class="mb-4">
+              <h4 class="font-medium mb-2">Videos</h4>
+              <div class="space-y-2">
+                <% section.videos.ordered.each do |video| %>
+                  <% progress = @video_progresses[video.id] %>
+                  <div class="flex items-center justify-between p-2 border rounded">
+                    <div class="flex items-center">
+                      <span class="w-4 h-4 rounded-full mr-3 <%= progress&.completed? ? 'bg-green-500' : 'bg-gray-300' %>"></span>
+                      <%= link_to video.title, [@course, section, video], class: "text-blue-600 hover:underline" %>
+                    </div>
+                    <span class="text-sm text-gray-500">
+                      <%= progress&.completed? ? 'Completed' : 'Not Started' %>
+                    </span>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+
+          
+          <% if section.quizzes.any? %>
+            <div>
+              <h4 class="font-medium mb-2">Quizzes</h4>
+              <div class="space-y-2">
+                <% section.quizzes.ordered.each do |quiz| %>
+                  <% attempts = @quiz_attempts[quiz.id] || [] %>
+                  <% best_attempt = attempts.max_by(&:score) %>
+                  <div class="flex items-center justify-between p-2 border rounded">
+                    <div class="flex items-center">
+                      <span class="w-4 h-4 rounded-full mr-3 <%= attempts.any? ? 'bg-green-500' : 'bg-gray-300' %>"></span>
+                      <%= link_to quiz.title, [@course, section, quiz], class: "text-blue-600 hover:underline" %>
+                    </div>
+                    <span class="text-sm text-gray-500">
+                      <%= attempts.any? ? "Best: #{best_attempt.score}%" : 'Not Attempted' %>
+                    </span>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    
+    <div class="mt-6 flex space-x-3">
+      <% if @enrollment.completed? %>
+        <%= link_to "Get Certificate", certificate_course_enrollment_path(@course, @enrollment), class: "bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700" %>
+      <% else %>
+        <%= button_to "Drop Course", [@course, @enrollment], method: :delete, class: "bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700", confirm: "Are you sure you want to drop this course?" %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

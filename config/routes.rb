@@ -1,42 +1,5 @@
 # config/routes.rb
 Rails.application.routes.draw do
-  # QuizAttempts standalone routes
-  get "quiz_attempts/index"
-  get "quiz_attempts/show"
-  get "quiz_attempts/create"
-  get "quiz_attempts/update"
-  get "quiz_attempts/destroy"
-
-  # Quizzes standalone routes
-  get "quizzes/index"
-  get "quizzes/show"
-  get "quizzes/new"
-  get "quizzes/create"
-  get "quizzes/edit"
-  get "quizzes/update"
-  get "quizzes/destroy"
-  get "quizzes/attempt"
-  get "quizzes/results"
-
-  # Enrollments standalone routes
-  get "enrollments/index"
-  get "enrollments/show"
-  get "enrollments/destroy"
-  get "enrollments/mark_complete"
-  get "enrollments/certificate"
-
-  # Videos standalone routes
-  get "videos/index"
-  get "videos/show"
-  get "videos/new"
-  get "videos/create"
-  get "videos/edit"
-  get "videos/update"
-  get "videos/destroy"
-  get "videos/move_up"
-  get "videos/move_down"
-  get "videos/mark_complete"
-
   # Devise routes for authentication
   devise_for :users
 
@@ -99,9 +62,13 @@ Rails.application.routes.draw do
     resources :enrollments, only: [:index, :show, :destroy] do
       member do
         patch :mark_complete
+        get   :certificate    # GET /courses/:course_id/enrollments/:id/certificate
       end
     end
   end
+
+  # Student-specific enrollment routes (for student dashboard)
+  resources :enrollments, only: [:index, :show], path: 'my-enrollments'
 
   # Instructor namespace (dashboard & analytics)
   namespace :instructor do
@@ -126,10 +93,14 @@ Rails.application.routes.draw do
       resources :courses, only: [:index, :show] do
         resources :sections, only: [:index, :show] do
           resources :videos, only: [:show] do
-            post :update_progress
+            member do
+              post :update_progress
+            end
           end
           resources :quizzes, only: [:show] do
-            post :submit_attempt
+            member do
+              post :submit_attempt
+            end
           end
         end
       end

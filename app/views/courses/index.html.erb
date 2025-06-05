@@ -1,4 +1,136 @@
-<div>
-  <h1 class="font-bold text-4xl">Courses#index</h1>
-  <p>Find me in app/views/courses/index.html.erb</p>
+<% content_for :title, "Courses" %>
+
+<div class="container mx-auto px-4 py-6">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">
+      <% if current_user.instructor? %>
+        My Courses
+      <% else %>
+        Available Courses
+      <% end %>
+    </h1>
+    
+    <% if current_user.instructor? %>
+      <%= link_to "Create New Course", new_course_path, class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
+    <% end %>
+  </div>
+
+  <% if current_user.instructor? %>
+    <!-- Instructor View -->
+    <% if @courses.any? %>
+      <div class="grid gap-4">
+        <% @courses.each do |course| %>
+          <div class="border rounded-lg p-4 bg-white shadow-sm">
+            <div class="flex justify-between items-start">
+              <div class="flex-1">
+                <h3 class="text-lg font-medium mb-2">
+                  <%= link_to course.title, course_path(course), class: "text-blue-600 hover:text-blue-800" %>
+                </h3>
+                <p class="text-gray-600 mb-2"><%= truncate(course.description, length: 150) %></p>
+                
+                <div class="flex gap-4 text-sm text-gray-500 mb-2">
+                  <span><%= pluralize(course.sections.count, 'section') %></span>
+                  <span><%= pluralize(course.total_videos_count, 'video') %></span>
+                  <span><%= pluralize(course.total_quizzes_count, 'quiz') %></span>
+                  <span><%= pluralize(course.enrollment_count, 'student') %></span>
+                </div>
+                
+                <span class="inline-block px-2 py-1 text-xs rounded <%= course.published? ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700' %>">
+                  <%= course.status.capitalize %>
+                </span>
+              </div>
+              
+              <div class="flex gap-2 ml-4">
+                <%= link_to "Edit", edit_course_path(course), class: "bg-gray-500 text-white px-3 py-1 rounded text-sm hover:bg-gray-600" %>
+                
+                <% if course.draft? %>
+                  <%= link_to "Publish", publish_course_path(course), method: :patch, 
+                      class: "bg-green-500 text-white px-3 py-1 rounded text-sm hover:bg-green-600",
+                      confirm: "Are you sure you want to publish this course?" %>
+                <% else %>
+                  <%= link_to "Unpublish", unpublish_course_path(course), method: :patch,
+                      class: "bg-yellow-500 text-white px-3 py-1 rounded text-sm hover:bg-yellow-600",
+                      confirm: "Are you sure you want to unpublish this course?" %>
+                <% end %>
+                
+                <% if course.enrollments.empty? %>
+                  <%= link_to "Delete", course_path(course), method: :delete,
+                      class: "bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600",
+                      confirm: "Are you sure you want to delete this course? This action cannot be undone." %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-8">
+        <p class="text-gray-500 mb-4">You havent created any courses yet.</p>
+        <%= link_to "Create Your First Course", new_course_path, class: "bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600" %>
+      </div>
+    <% end %>
+    
+  <% else %>
+    <!-- Student View -->
+    <% if @enrolled_courses.any? %>
+      <div class="mb-8">
+        <h2 class="text-xl font-medium mb-4">My Enrolled Courses</h2>
+        <div class="grid gap-4">
+          <% @enrolled_courses.each do |course| %>
+            <div class="border rounded-lg p-4 bg-blue-50">
+              <h3 class="text-lg font-medium mb-2">
+                <%= link_to course.title, course_path(course), class: "text-blue-600 hover:text-blue-800" %>
+              </h3>
+              <p class="text-gray-600 mb-2"><%= truncate(course.description, length: 150) %></p>
+              <p class="text-sm text-gray-500 mb-2">Instructor: <%= course.instructor.full_name %></p>
+              
+              <div class="flex gap-4 text-sm text-gray-500">
+                <span><%= pluralize(course.sections.count, 'section') %></span>
+                <span><%= pluralize(course.total_videos_count, 'video') %></span>
+                <span><%= pluralize(course.total_quizzes_count, 'quiz') %></span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    
+    <% if @available_courses.any? %>
+      <div>
+        <h2 class="text-xl font-medium mb-4">Available Courses</h2>
+        <div class="grid gap-4">
+          <% @available_courses.each do |course| %>
+            <div class="border rounded-lg p-4 bg-white shadow-sm">
+              <div class="flex justify-between items-start">
+                <div class="flex-1">
+                  <h3 class="text-lg font-medium mb-2">
+                    <%= link_to course.title, course_path(course), class: "text-blue-600 hover:text-blue-800" %>
+                  </h3>
+                  <p class="text-gray-600 mb-2"><%= truncate(course.description, length: 150) %></p>
+                  <p class="text-sm text-gray-500 mb-2">Instructor: <%= course.instructor.full_name %></p>
+                  
+                  <div class="flex gap-4 text-sm text-gray-500">
+                    <span><%= pluralize(course.sections.count, 'section') %></span>
+                    <span><%= pluralize(course.total_videos_count, 'video') %></span>
+                    <span><%= pluralize(course.total_quizzes_count, 'quiz') %></span>
+                  </div>
+                </div>
+                
+                <div class="ml-4">
+                  <%= link_to "Enroll", enroll_course_path(course), method: :post,
+                      class: "bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600" %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <% unless @enrolled_courses.any? %>
+        <div class="text-center py-8">
+          <p class="text-gray-500">No courses available at the moment.</p>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
 </div>

@@ -1,4 +1,177 @@
-<div>
-  <h1 class="font-bold text-4xl">Sections#index</h1>
-  <p>Find me in app/views/sections/index.html.erb</p>
+# app/views/sections/index.html.erb
+<div class="min-h-screen bg-gray-50">
+  <!-- Header Section -->
+  <div class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-4">
+          <%= link_to @course, class: "text-indigo-600 hover:text-indigo-800 transition-colors duration-200" do %>
+            <svg class="w-5 h-5 inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back to Course
+          <% end %>
+          <div class="text-sm text-gray-500">|</div>
+          <h1 class="text-2xl font-bold text-gray-900"><%= @course.title %></h1>
+        </div>
+        
+        <% if current_user&.instructor? && @course.instructor == current_user %>
+          <%= link_to new_course_section_path(@course), 
+              class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors duration-200 shadow-sm" do %>
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Add New Section
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <% if @sections.any? %>
+      <!-- Course Sections -->
+      <div class="space-y-6">
+        <% @sections.each_with_index do |section, index| %>
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow duration-200">
+            <!-- Section Header -->
+            <div class="px-6 py-4 border-b border-gray-100">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                  <div class="flex-shrink-0">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                      <span class="text-lg font-semibold text-indigo-600"><%= index + 1 %></span>
+                    </div>
+                  </div>
+                  <div>
+                    <%= link_to [@course, section], class: "block" do %>
+                      <h3 class="text-lg font-semibold text-gray-900 hover:text-indigo-600 transition-colors duration-200">
+                        <%= section.title %>
+                      </h3>
+                    <% end %>
+                    <% if section.description.present? %>
+                      <p class="text-sm text-gray-600 mt-1 line-clamp-2"><%= truncate(section.description, length: 120) %></p>
+                    <% end %>
+                  </div>
+                </div>
+                
+                <!-- Action Buttons for Instructors -->
+                <% if current_user&.instructor? && @course.instructor == current_user %>
+                  <div class="flex items-center space-x-2">
+                    <!-- Move Up/Down -->
+                    <div class="flex flex-col space-y-1">
+                      <%= link_to move_up_course_section_path(@course, section), 
+                          method: :patch,
+                          class: "p-1 text-gray-400 hover:text-gray-600 transition-colors #{'opacity-50 cursor-not-allowed' if section.position == 1}",
+                          title: "Move Up" do %>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                        </svg>
+                      <% end %>
+                      <%= link_to move_down_course_section_path(@course, section), 
+                          method: :patch,
+                          class: "p-1 text-gray-400 hover:text-gray-600 transition-colors #{'opacity-50 cursor-not-allowed' if section.position == @course.sections.maximum(:position)}",
+                          title: "Move Down" do %>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                      <% end %>
+                    </div>
+                    
+                    <!-- Edit -->
+                    <%= link_to edit_course_section_path(@course, section), 
+                        class: "p-2 text-gray-400 hover:text-indigo-600 transition-colors duration-200",
+                        title: "Edit Section" do %>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                      </svg>
+                    <% end %>
+                    
+                    <!-- Delete -->
+                    <%= link_to [@course, section], 
+                        method: :delete,
+                        class: "p-2 text-gray-400 hover:text-red-600 transition-colors duration-200",
+                        title: "Delete Section",
+                        data: { 
+                          confirm: "Are you sure? This action cannot be undone.",
+                          turbo_method: :delete
+                        } do %>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                      </svg>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Section Content Stats -->
+            <div class="px-6 py-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-6">
+                  <!-- Videos Count -->
+                  <div class="flex items-center space-x-2">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <span class="text-sm text-gray-600">
+                      <%= pluralize(section.videos.count, 'video') %>
+                    </span>
+                  </div>
+                  
+                  <!-- Quizzes Count -->
+                  <div class="flex items-center space-x-2">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span class="text-sm text-gray-600">
+                      <%= pluralize(section.quizzes.count, 'quiz') %>
+                    </span>
+                  </div>
+                </div>
+                
+                <!-- View Section Link -->
+                <%= link_to [@course, section], 
+                    class: "inline-flex items-center px-3 py-1.5 text-sm font-medium text-indigo-600 bg-indigo-50 rounded-md hover:bg-indigo-100 transition-colors duration-200" do %>
+                  View Section
+                  <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                  </svg>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <!-- Empty State -->
+      <div class="text-center py-12">
+        <div class="max-w-md mx-auto">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+          </svg>
+          <h3 class="mt-4 text-lg font-medium text-gray-900">No sections yet</h3>
+          <p class="mt-2 text-sm text-gray-500">
+            <% if current_user&.instructor? && @course.instructor == current_user %>
+              Get started by creating your first section. Sections help organize your course content into logical chapters.
+            <% else %>
+              This course doesn't have any sections yet. Check back later!
+            <% end %>
+          </p>
+          <% if current_user&.instructor? && @course.instructor == current_user %>
+            <div class="mt-6">
+              <%= link_to new_course_section_path(@course), 
+                  class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors duration-200" do %>
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Create First Section
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
 </div>

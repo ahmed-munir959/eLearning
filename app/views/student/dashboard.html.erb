@@ -32,15 +32,15 @@
       <div class="bg-white rounded-lg shadow-md p-6">
         <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
         <div class="space-y-3">
-          <button class="w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700">
+          <%= link_to courses_path, class: "w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 block text-center" do %>
             Browse Courses
-          </button>
-          <button class="w-full bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700">
+          <% end %>
+          <%= link_to enrollments_path, class: "w-full bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700 block text-center" do %>
             My Enrollments
-          </button>
-          <button class="w-full bg-purple-600 text-white py-2 px-4 rounded hover:bg-purple-700">
+          <% end %>
+          <%= link_to student_progress_path, class: "w-full bg-purple-600 text-white py-2 px-4 rounded hover:bg-purple-700 block text-center" do %>
             My Progress
-          </button>
+          <% end %>
         </div>
       </div>
 
@@ -50,34 +50,115 @@
         <div class="space-y-3">
           <div class="flex justify-between">
             <span>Enrolled Courses:</span>
-            <span class="font-bold">0</span>
+            <span class="font-bold"><%= @progress_stats[:total_courses] %></span>
           </div>
           <div class="flex justify-between">
-            <span>Completed Courses:</span>
-            <span class="font-bold">0</span>
+            <span>Videos Watched:</span>
+            <span class="font-bold"><%= @progress_stats[:total_videos_watched] %></span>
           </div>
           <div class="flex justify-between">
-            <span>In Progress:</span>
-            <span class="font-bold">0</span>
+            <span>Quizzes Attempted:</span>
+            <span class="font-bold"><%= @progress_stats[:total_quizzes_attempted] %></span>
+          </div>
+          <div class="flex justify-between">
+            <span>Average Progress:</span>
+            <span class="font-bold"><%= @progress_stats[:average_progress] %>%</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- My Courses -->
+    <!-- My Enrolled Courses -->
     <div class="mt-8 bg-white rounded-lg shadow-md p-6">
-      <h3 class="text-lg font-semibold mb-4">My Courses</h3>
-      <div class="text-gray-500 text-center py-8">
-        You haven't enrolled in any courses yet. Browse available courses to get started!
-      </div>
+      <h3 class="text-lg font-semibold mb-4">Currently Enrolled Courses</h3>
+      <% if @enrolled_courses.any? %>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <% @enrolled_courses.each do |enrollment| %>
+            <div class="border rounded-lg p-4">
+              <h4 class="font-semibold mb-2">
+                <%= link_to enrollment.course.title, course_path(enrollment.course), 
+                    class: "text-blue-600 hover:underline" %>
+              </h4>
+              <p class="text-sm text-gray-600 mb-2">
+                Instructor: <%= enrollment.course.instructor.first_name %> <%= enrollment.course.instructor.last_name %>
+              </p>
+              <div class="mb-3">
+                <div class="flex justify-between text-sm mb-1">
+                  <span>Progress</span>
+                  <span><%= enrollment.progress_percentage %>%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div class="bg-green-600 h-2 rounded-full" 
+                       style="width: <%= enrollment.progress_percentage %>%"></div>
+                </div>
+              </div>
+              <%= link_to "Continue", course_path(enrollment.course), 
+                  class: "bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700" %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-gray-500 text-center py-8">
+          You havent enrolled in any courses yet. 
+          <%= link_to "Browse available courses", courses_path, class: "text-blue-600 hover:underline" %> 
+          to get started!
+        </div>
+      <% end %>
     </div>
 
-    <!-- Recommended Courses -->
-    <div class="mt-8 bg-white rounded-lg shadow-md p-6">
-      <h3 class="text-lg font-semibold mb-4">Recommended Courses</h3>
-      <div class="text-gray-500 text-center py-8">
-        Course recommendations will appear here once courses are available.
+    <!-- Completed Courses -->
+    <% if @completed_courses.any? %>
+      <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold mb-4">Completed Courses</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <% @completed_courses.each do |enrollment| %>
+            <div class="border rounded-lg p-4">
+              <h4 class="font-semibold mb-2">
+                <%= link_to enrollment.course.title, course_path(enrollment.course), 
+                    class: "text-green-600 hover:underline" %>
+              </h4>
+              <p class="text-sm text-gray-600 mb-2">
+                Completed: <%= enrollment.completed_at&.strftime("%m/%d/%Y") %>
+              </p>
+              <div class="flex space-x-2">
+                <%= link_to "Review", course_path(enrollment.course), 
+                    class: "bg-green-600 text-white px-2 py-1 rounded text-sm hover:bg-green-700" %>
+                <%= link_to "Certificate", certificate_course_enrollment_path(enrollment.course, enrollment), 
+                    class: "bg-purple-600 text-white px-2 py-1 rounded text-sm hover:bg-purple-700" %>
+              </div>
+            </div>
+          <% end %>
+        </div>
       </div>
-    </div>
+    <% end %>
+
+    <!-- Recent Activity -->
+    <% if @recent_activity.any? %>
+      <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold mb-4">Recent Activity</h3>
+        <div class="space-y-3">
+          <% @recent_activity.first(5).each do |activity| %>
+            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded">
+              <div class="w-2 h-2 rounded-full 
+                <%= activity[:type] == 'video_completion' ? 'bg-blue-500' : 'bg-purple-500' %>">
+              </div>
+              <div class="flex-1">
+                <div class="font-medium"><%= activity[:title] %></div>
+                <div class="text-sm text-gray-600"><%= activity[:description] %></div>
+              </div>
+              <div class="text-sm text-gray-500">
+                <%= activity[:date].strftime("%m/%d") %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        <% if @recent_activity.length > 5 %>
+          <div class="mt-4 text-center">
+            <%= link_to "View All Activity", student_progress_path, 
+                class: "text-blue-600 hover:underline" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 </div>

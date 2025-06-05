@@ -1,4 +1,160 @@
-<div>
-  <h1 class="font-bold text-4xl">Quizzes#show</h1>
-  <p>Find me in app/views/quizzes/show.html.erb</p>
+
+<div class="container mx-auto p-4">
+  <nav class="mb-4">
+    <%= link_to @course.title, @course, class: "text-blue-500 hover:underline" %> >
+    <%= link_to @section.title, [@course, @section], class: "text-blue-500 hover:underline" %> >
+    <%= link_to "Quizzes", [@course, @section, :quizzes], class: "text-blue-500 hover:underline" %> >
+    <%= @quiz.title %>
+  </nav>
+
+  <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <div class="flex justify-between items-start mb-4">
+      <h1 class="text-3xl font-bold"><%= @quiz.title %></h1>
+      <% if current_user.instructor? %>
+        <div class="flex space-x-2">
+          <%= link_to "Edit", edit_course_section_quiz_path(@course, @section, @quiz), class: "bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600" %>
+          <%= link_to "Results", results_course_section_quiz_path(@course, @section, @quiz), class: "bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600" %>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @quiz.description.present? %>
+      <p class="text-gray-700 mb-4"><%= @quiz.description %></p>
+    <% end %>
+
+    <div class="bg-gray-50 rounded p-4 mb-4">
+      <h3 class="font-semibold mb-2">Problem Statement:</h3>
+      <div class="whitespace-pre-wrap"><%= @quiz.problem_statement %></div>
+    </div>
+
+    <% if @quiz.sample_input.present? || @quiz.sample_output.present? %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <% if @quiz.sample_input.present? %>
+          <div class="bg-blue-50 rounded p-4">
+            <h4 class="font-semibold mb-2">Sample Input:</h4>
+            <pre class="text-sm bg-white p-2 rounded border"><%= @quiz.sample_input %></pre>
+          </div>
+        <% end %>
+        <% if @quiz.sample_output.present? %>
+          <div class="bg-green-50 rounded p-4">
+            <h4 class="font-semibold mb-2">Sample Output:</h4>
+            <pre class="text-sm bg-white p-2 rounded border"><%= @quiz.sample_output %></pre>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if current_user.instructor? %>
+    <!-- Instructor View -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-bold mb-4">Student Attempts</h2>
+      
+      <% if @attempt_stats.any? %>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <div class="bg-blue-50 p-3 rounded">
+            <div class="text-2xl font-bold text-blue-600"><%= @attempt_stats[:total_attempts] %></div>
+            <div class="text-sm text-gray-600">Total Attempts</div>
+          </div>
+          <div class="bg-green-50 p-3 rounded">
+            <div class="text-2xl font-bold text-green-600"><%= @attempt_stats[:successful_attempts] %></div>
+            <div class="text-sm text-gray-600">Successful</div>
+          </div>
+          <div class="bg-red-50 p-3 rounded">
+            <div class="text-2xl font-bold text-red-600"><%= @attempt_stats[:failed_attempts] %></div>
+            <div class="text-sm text-gray-600">Failed</div>
+          </div>
+          <div class="bg-purple-50 p-3 rounded">
+            <div class="text-2xl font-bold text-purple-600"><%= @attempt_stats[:unique_students] %></div>
+            <div class="text-sm text-gray-600">Students</div>
+          </div>
+        </div>
+      <% end %>
+
+      <% if @quiz_attempts.any? %>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-gray-50">
+                <th class="border p-2 text-left">Student</th>
+                <th class="border p-2 text-left">Status</th>
+                <th class="border p-2 text-left">Attempted At</th>
+                <th class="border p-2 text-left">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @quiz_attempts.each do |attempt| %>
+                <tr>
+                  <td class="border p-2"><%= attempt.student.first_name %> <%= attempt.student.last_name %></td>
+                  <td class="border p-2">
+                    <% if attempt.attempted? %>
+                      <span class="bg-<%= attempt.execution_error? ? 'red' : 'green' %>-100 text-<%= attempt.execution_error? ? 'red' : 'green' %>-800 px-2 py-1 rounded text-sm">
+                        <%= attempt.execution_error? ? 'Failed' : 'Success' %>
+                      </span>
+                    <% else %>
+                      <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-sm">In Progress</span>
+                    <% end %>
+                  </td>
+                  <td class="border p-2"><%= attempt.created_at.strftime('%B %d, %Y at %I:%M %p') %></td>
+                  <td class="border p-2">
+                    <%= link_to "View", [@course, @section, @quiz, attempt], class: "text-blue-500 hover:underline" %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="text-gray-500">No student attempts yet.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <!-- Student View -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-bold mb-4">Your Attempts</h2>
+      
+      <% if @can_attempt %>
+        <div class="mb-4">
+          <%= link_to "Start Quiz Attempt", attempt_course_section_quiz_path(@course, @section, @quiz), 
+              method: :post, 
+              class: "bg-green-500 text-white px-6 py-2 rounded hover:bg-green-600" %>
+        </div>
+      <% else %>
+        <div class="bg-yellow-50 border border-yellow-200 rounded p-4 mb-4">
+          <p class="text-yellow-800"><%= @prerequisite_check[:message] %></p>
+        </div>
+      <% end %>
+
+      <% if @user_attempts.any? %>
+        <div class="space-y-3">
+          <% @user_attempts.each_with_index do |attempt, index| %>
+            <div class="border rounded p-4">
+              <div class="flex justify-between items-center">
+                <div>
+                  <h4 class="font-semibold">Attempt #<%= @user_attempts.count - index %></h4>
+                  <p class="text-sm text-gray-600">
+                    <%= attempt.created_at.strftime('%B %d, %Y at %I:%M %p') %>
+                  </p>
+                  <% if attempt.attempted? %>
+                    <span class="inline-block mt-1 bg-<%= attempt.execution_error? ? 'red' : 'green' %>-100 text-<%= attempt.execution_error? ? 'red' : 'green' %>-800 px-2 py-1 rounded text-sm">
+                      <%= attempt.execution_error? ? 'Failed' : 'Success' %>
+                    </span>
+                  <% else %>
+                    <span class="inline-block mt-1 bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-sm">
+                      In Progress
+                    </span>
+                  <% end %>
+                </div>
+                <div>
+                  <%= link_to "View Details", [@course, @section, @quiz, attempt], class: "bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600" %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-gray-500">You haven't attempted this quiz yet.</p>
+      <% end %>
+    </div>
+  <% end %>
 </div>

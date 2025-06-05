@@ -5,6 +5,8 @@ class Course < ApplicationRecord
   has_many :sections, dependent: :destroy
   has_many :enrollments, dependent: :destroy
   has_many :students, through: :enrollments, source: :student
+
+  has_one_attached :course_image
   
   # Through sections
   has_many :videos, through: :sections

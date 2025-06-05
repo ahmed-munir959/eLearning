@@ -1,4 +1,191 @@
-<div>
-  <h1 class="font-bold text-4xl">Courses#show</h1>
-  <p>Find me in app/views/courses/show.html.erb</p>
+<% content_for :title, @course.title %>
+
+<div class="container mx-auto px-4 py-6">
+  <!-- Course Header -->
+  <div class="mb-6">
+    <div class="flex justify-between items-start mb-4">
+      <div class="flex-1">
+        <h1 class="text-3xl font-bold mb-2"><%= @course.title %></h1>
+        <p class="text-gray-600 mb-2">Instructor: <%= @course.instructor.full_name %></p>
+        <p class="text-gray-700"><%= @course.description %></p>
+      </div>
+      
+      <div class="ml-6">
+        <% if @course.course_image.attached? %>
+          <%= image_tag @course.course_image, class: "w-48 h-32 object-cover rounded-lg" %>
+        <% end %>
+      </div>
+    </div>
+    
+    <div class="flex justify-between items-center">
+      <div class="flex gap-4 text-sm text-gray-500">
+        <span><%= pluralize(@course_stats[:total_sections], 'section') %></span>
+        <span><%= pluralize(@course_stats[:total_videos], 'video') %></span>
+        <span><%= pluralize(@course_stats[:total_quizzes], 'quiz') %></span>
+        
+        <% if current_user.instructor? %>
+          <span><%= pluralize(@total_students, 'student') %> enrolled</span>
+        <% end %>
+      </div>
+      
+      <div class="flex gap-2">
+        <span class="px-2 py-1 text-xs rounded <%= @course.published? ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700' %>">
+          <%= @course.status.capitalize %>
+        </span>
+        
+        <% if current_user.instructor? && @course.instructor == current_user %>
+          <%= link_to "Edit Course", edit_course_path(@course), class: "bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600" %>
+          <%= link_to "Add Section", new_course_section_path(@course), class: "bg-green-500 text-white px-3 py-1 rounded text-sm hover:bg-green-600" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <% if current_user.instructor? && @course.instructor == current_user %>
+    <!-- Instructor View -->
+    <div class="mb-6">
+      <h2 class="text-xl font-medium mb-4">Course Management</h2>
+      
+      <% if @course.draft? && @sections.any? %>
+        <div class="bg-yellow-50 border border-yellow-200 rounded p-4 mb-4">
+          <p class="text-yellow-700">This course is in draft mode. 
+            <%= link_to "Publish it", publish_course_path(@course), method: :patch, 
+                class: "text-yellow-800 underline hover:no-underline",
+                confirm: "Are you sure you want to publish this course?" %> 
+            to make it available to students.
+          </p>
+        </div>
+      <% elsif @sections.empty? %>
+        <div class="bg-red-50 border border-red-200 rounded p-4 mb-4">
+          <p class="text-red-700">Add at least one section before publishing this course.</p>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <!-- Student View -->
+    <% if @enrollment.present? %>
+      <div class="bg-blue-50 border border-blue-200 rounded p-4 mb-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="text-blue-800 font-medium">Course Progress: <%= @progress %>%</p>
+            <p class="text-blue-600 text-sm">
+              <%= @completed_videos %> videos completed • <%= @attempted_quizzes %> quizzes attempted
+            </p>
+          </div>
+          <div class="w-32 bg-blue-200 rounded-full h-2">
+            <div class="bg-blue-500 h-2 rounded-full" style="width: <%= @progress %>%"></div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+
+  <!-- Course Sections -->
+  <div class="space-y-6">
+    <% if @sections.any? %>
+      <% @sections.each_with_index do |section, index| %>
+        <div class="border rounded-lg bg-white shadow-sm">
+          <div class="p-4 border-b bg-gray-50">
+            <div class="flex justify-between items-center">
+              <h3 class="text-lg font-medium">
+                Section <%= index + 1 %>: <%= section.title %>
+              </h3>
+              
+              <% if current_user.instructor? && @course.instructor == current_user %>
+                <div class="flex gap-2">
+                  <%= link_to "Edit", edit_course_section_path(@course, section), class: "text-blue-600 hover:text-blue-800 text-sm" %>
+                  <%= link_to "Add Video", new_course_section_video_path(@course, section), class: "text-green-600 hover:text-green-800 text-sm" %>
+                  <%= link_to "Add Quiz", new_course_section_quiz_path(@course, section), class: "text-purple-600 hover:text-purple-800 text-sm" %>
+                </div>
+              <% end %>
+            </div>
+            
+            <% if section.description.present? %>
+              <p class="text-gray-600 mt-2"><%= section.description %></p>
+            <% end %>
+          </div>
+          
+          <div class="p-4">
+            <!-- Videos -->
+            <% if section.videos.any? %>
+              <div class="mb-4">
+                <h4 class="font-medium text-gray-800 mb-2">Videos</h4>
+                <div class="space-y-2">
+                  <% section.videos.ordered.each do |video| %>
+                    <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                      <div class="flex items-center">
+                        <svg class="w-4 h-4 text-gray-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/>
+                        </svg>
+                        <%= link_to video.title, course_section_video_path(@course, section, video), 
+                            class: "text-blue-600 hover:text-blue-800" %>
+                        <% if video.duration.present? %>
+                          <span class="text-gray-500 text-sm ml-2">(<%= video.duration %> min)</span>
+                        <% end %>
+                      </div>
+                      
+                      <% if current_user.student? && @enrollment %>
+                        <% if @enrollment.video_completed?(video) %>
+                          <span class="text-green-600 text-sm">✓ Completed</span>
+                        <% else %>
+                          <span class="text-gray-400 text-sm">Not completed</span>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+            
+            <!-- Quizzes -->
+            <% if section.quizzes.any? %>
+              <div>
+                <h4 class="font-medium text-gray-800 mb-2">Quizzes</h4>
+                <div class="space-y-2">
+                  <% section.quizzes.each do |quiz| %>
+                    <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                      <div class="flex items-center">
+                        <svg class="w-4 h-4 text-gray-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z"/>
+                        </svg>
+                        <%= link_to quiz.title, course_section_quiz_path(@course, section, quiz), 
+                            class: "text-purple-600 hover:text-purple-800" %>
+                        <span class="text-gray-500 text-sm ml-2">(<%= pluralize(quiz.questions.count, 'question') %>)</span>
+                      </div>
+                      
+                      <% if current_user.student? && @enrollment %>
+                        <% latest_attempt = @enrollment.quiz_attempts.where(quiz: quiz).order(created_at: :desc).first %>
+                        <% if latest_attempt %>
+                          <span class="text-blue-600 text-sm">Score: <%= latest_attempt.percentage %>%</span>
+                        <% else %>
+                          <span class="text-gray-400 text-sm">Not attempted</span>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+            
+            <% if section.videos.empty? && section.quizzes.empty? %>
+              <p class="text-gray-500 text-sm">No content in this section yet.</p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="text-center py-8">
+        <p class="text-gray-500 mb-4">No sections have been added to this course yet.</p>
+        <% if current_user.instructor? && @course.instructor == current_user %>
+          <%= link_to "Add First Section", new_course_section_path(@course), 
+              class: "bg-green-500 text-white px-6 py-2 rounded hover:bg-green-600" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Back Link -->
+  <div class="mt-8">
+    <%= link_to "← Back to Courses", courses_path, class: "text-blue-600 hover:text-blue-800" %>
+  </div>
 </div>

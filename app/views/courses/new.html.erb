@@ -1,4 +1,45 @@
-<div>
-  <h1 class="font-bold text-4xl">Courses#new</h1>
-  <p>Find me in app/views/courses/new.html.erb</p>
+<% content_for :title, "Create New Course" %>
+
+<div class="container mx-auto px-4 py-6">
+  <div class="max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold mb-6">Create New Course</h1>
+    
+    <%= form_with(model: @course, local: true) do |form| %>
+      <div class="mb-4">
+        <%= form.label :title,
+                       class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= form.text_field :title,
+                            class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500",
+                            placeholder: "Enter course title" %>
+      </div>
+    
+      <div class="mb-4">
+        <%= form.label :description,
+                       class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= form.text_area :description,
+                           rows: 4,
+                           class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500",
+                           placeholder: "Describe what students will learn in this course" %>
+      </div>
+    
+      <div class="mb-4">
+        <%= form.label :course_image,
+                       "Course Image",
+                       class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= form.file_field :course_image,
+                            class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        <p class="text-sm text-gray-500 mt-1">
+          Optional: Upload a cover image for your course
+        </p>
+      </div>
+    
+      <div class="flex gap-4 pt-4">
+        <%= form.submit "Create Course",
+                        class: "bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        <%= link_to "Cancel", courses_path,
+                    class: "bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600" %>
+      </div>
+    <% end %>
+  </div>
 </div>
+

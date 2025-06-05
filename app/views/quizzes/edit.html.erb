@@ -1,4 +1,71 @@
-<div>
-  <h1 class="font-bold text-4xl">Quizzes#edit</h1>
-  <p>Find me in app/views/quizzes/edit.html.erb</p>
+
+<div class="container mx-auto p-4">
+  <nav class="mb-4">
+    <%= link_to @course.title, @course, class: "text-blue-500 hover:underline" %> >
+    <%= link_to @section.title, [@course, @section], class: "text-blue-500 hover:underline" %> >
+    <%= link_to "Quizzes", [@course, @section, :quizzes], class: "text-blue-500 hover:underline" %> >
+    <%= link_to @quiz.title, [@course, @section, @quiz], class: "text-blue-500 hover:underline" %> >
+    Edit
+  </nav>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <h1 class="text-2xl font-bold mb-6">Edit Quiz: <%= @quiz.title %></h1>
+
+    <%= form_with(model: [@course, @section, @quiz], local: true, class: "space-y-4") do |form| %>
+      <% if @quiz.errors.any? %>
+        <div class="bg-red-50 border border-red-200 rounded p-4">
+          <h4 class="text-red-800 font-semibold">Please fix the following errors:</h4>
+          <ul class="text-red-700 mt-2">
+            <% @quiz.errors.full_messages.each do |message| %>
+              <li>• <%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= form.label :title, class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= form.text_field :title, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <%= form.label :description, class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= form.text_area :description, rows: 3, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <%= form.label :problem_statement, "Problem Statement *", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= form.text_area :problem_statement, rows: 6, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        <p class="text-sm text-gray-500 mt-1">Describe the coding problem students need to solve.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <%= form.label :sample_input, class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= form.text_area :sample_input, rows: 4, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+          <p class="text-sm text-gray-500 mt-1">Example input for the problem</p>
+        </div>
+
+        <div>
+          <%= form.label :sample_output, class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= form.text_area :sample_output, rows: 4, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+          <p class="text-sm text-gray-500 mt-1">Expected output for the sample input</p>
+        </div>
+      </div>
+
+      <div>
+        <%= form.label :position_after_video, "Position After Video", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= form.number_field :position_after_video, class: "w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        <p class="text-sm text-gray-500 mt-1">Students must complete videos up to this position before attempting the quiz.</p>
+      </div>
+
+      <div class="flex space-x-4">
+        <%= form.submit "Update Quiz", class: "bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600" %>
+        <%= link_to "Cancel", [@course, @section, @quiz], class: "bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600" %>
+        <%= link_to "Delete Quiz", [@course, @section, @quiz], method: :delete, 
+            confirm: "Are you sure? This action cannot be undone.",
+            class: "bg-red-500 text-white px-6 py-2 rounded hover:bg-red-600" %>
+      </div>
+    <% end %>
+  </div>
 </div>

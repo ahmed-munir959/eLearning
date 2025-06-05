@@ -1,4 +1,189 @@
-<div>
-  <h1 class="font-bold text-4xl">QuizAttempts#show</h1>
-  <p>Find me in app/views/quiz_attempts/show.html.erb</p>
+<!-- app/views/quiz_attempts/show.html.erb -->
+<div class="container mx-auto px-4 py-6">
+  <div class="mb-6">
+    <nav class="text-sm breadcrumbs mb-4">
+      <%= link_to "Courses", courses_path, class: "text-blue-600 hover:underline" %> >
+      <%= link_to @course.title, @course, class: "text-blue-600 hover:underline" %> >
+      <%= link_to @section.title, [@course, @section], class: "text-blue-600 hover:underline" %> >
+      <%= link_to @quiz.title, [@course, @section, @quiz], class: "text-blue-600 hover:underline" %> >
+      Quiz Attempt
+    </nav>
+    
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold mb-2"><%= @quiz.title %></h1>
+        <p class="text-gray-600"><%= @quiz.description %></p>
+      </div>
+      
+      <div class="text-right">
+        <% if @quiz_attempt.attempted? %>
+          <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-green-100 text-green-800">
+            Submitted
+          </span>
+          <div class="text-sm text-gray-500 mt-1">
+            <%= @quiz_attempt.attempted_at.strftime("%B %d, %Y at %I:%M %p") %>
+          </div>
+        <% else %>
+          <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-yellow-100 text-yellow-800">
+            Draft
+          </span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Problem Statement Sidebar -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-lg shadow-md p-6 sticky top-4">
+        <h3 class="text-lg font-semibold mb-4">Problem Statement</h3>
+        <div class="space-y-4">
+          <div>
+            <h4 class="font-medium text-gray-700">Description:</h4>
+            <p class="text-gray-600 mt-1"><%= simple_format(@quiz.problem_statement) %></p>
+          </div>
+          
+          <% if @quiz.sample_input.present? %>
+            <div>
+              <h4 class="font-medium text-gray-700">Sample Input:</h4>
+              <pre class="bg-gray-100 p-3 rounded text-sm mt-1"><%= @quiz.sample_input %></pre>
+            </div>
+          <% end %>
+          
+          <% if @quiz.sample_output.present? %>
+            <div>
+              <h4 class="font-medium text-gray-700">Expected Output:</h4>
+              <pre class="bg-gray-100 p-3 rounded text-sm mt-1"><%= @quiz.sample_output %></pre>
+            </div>
+          <% end %>
+          
+          <% if @quiz.constraints.present? %>
+            <div>
+              <h4 class="font-medium text-gray-700">Constraints:</h4>
+              <p class="text-gray-600 mt-1"><%= simple_format(@quiz.constraints) %></p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="lg:col-span-2">
+      <% if @show_results %>
+        <!-- Results View -->
+        <div class="bg-white rounded-lg shadow-md">
+          <div class="p-6 border-b">
+            <h2 class="text-xl font-semibold">Submission Results</h2>
+          </div>
+          
+          <div class="p-6 space-y-6">
+            <!-- Execution Status -->
+            <div>
+              <% if @execution_result[:error].present? %>
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                  <div class="flex items-center">
+                    <svg class="w-5 h-5 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                    </svg>
+                    <h3 class="text-lg font-medium text-red-800">Execution Error</h3>
+                  </div>
+                  <pre class="mt-3 text-sm text-red-700 whitespace-pre-wrap"><%= @execution_result[:error] %></pre>
+                </div>
+              <% else %>
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <div class="flex items-center">
+                    <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    </svg>
+                    <h3 class="text-lg font-medium text-green-800">Code Executed Successfully</h3>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+
+            <!-- Output -->
+            <% if @execution_result[:output].present? %>
+              <div>
+                <h3 class="text-lg font-semibold mb-3">Output:</h3>
+                <pre class="bg-gray-100 p-4 rounded-lg text-sm overflow-x-auto"><%= @execution_result[:output] %></pre>
+              </div>
+            <% end %>
+
+            <!-- Submitted Code -->
+            <div>
+              <h3 class="text-lg font-semibold mb-3">Your Submitted Code:</h3>
+              <pre class="bg-gray-900 text-gray-100 p-4 rounded-lg text-sm overflow-x-auto"><code><%= @execution_result[:submitted_code] %></code></pre>
+            </div>
+          </div>
+        </div>
+
+      <% elsif @show_editor %>
+        <!-- Code Editor View -->
+        <div class="bg-white rounded-lg shadow-md">
+          <div class="p-6 border-b">
+            <h2 class="text-xl font-semibold">Code Editor</h2>
+            <p class="text-gray-600 mt-1">Write your solution below and submit when ready.</p>
+          </div>
+          
+          <%= form_with model: [@course, @section, @quiz, @quiz_attempt], local: true, class: "p-6" do |form| %>
+            <div class="mb-6">
+              <%= form.label :submitted_code, "Your Code:", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= form.text_area :submitted_code, 
+                                 rows: 20, 
+                                 class: "w-full p-4 border border-gray-300 rounded-lg font-mono text-sm bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500",
+                                 placeholder: "Write your code here..." %>
+            </div>
+            
+            <div class="flex gap-4">
+              <%= form.submit "Submit Solution", 
+                              class: "bg-green-500 text-white px-6 py-2 rounded hover:bg-green-600 font-medium" %>
+              
+              <%= button_to "Save Draft", [@course, @section, @quiz, @quiz_attempt], 
+                            method: :patch,
+                            params: { quiz_attempt: { submitted_code: "" } },
+                            class: "bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600 font-medium",
+                            form_class: "inline",
+                            onclick: "this.form.querySelector('input[name=\"quiz_attempt[submitted_code]\"]').value = document.querySelector('textarea').value; return true;" %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <!-- Navigation -->
+      <div class="mt-6 flex gap-4">
+        <%= link_to "Back to Quiz", [@course, @section, @quiz], 
+                    class: "bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600" %>
+        
+        <% if current_user.student? %>
+          <%= link_to "All My Attempts", [@course, @section, @quiz, :quiz_attempts], 
+                      class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
+        <% end %>
+        
+        <% if current_user.instructor? && current_user == @course.instructor %>
+          <%= link_to "All Student Attempts", [@course, @section, @quiz, :quiz_attempts], 
+                      class: "bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
 </div>
+
+<script>
+  
+  document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.querySelector('textarea[name="quiz_attempt[submitted_code]"]');
+    const saveButton = document.querySelector('button[onclick*="Save Draft"]');
+    
+    if (textarea && saveButton) {
+      let saveTimeout;
+      
+      textarea.addEventListener('input', function() {
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(function() {
+          
+          console.log('Auto-saving draft...');
+        }, 5000); 
+      });
+    }
+  });
+</script>

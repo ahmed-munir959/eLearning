@@ -1,0 +1,398 @@
+<!-- app/views/instructor/analytics.html.erb -->
+<div class="min-h-screen bg-gray-50">
+  <!-- Header -->
+  <nav class="bg-blue-600 text-white p-4 shadow-sm">
+    <div class="container mx-auto flex justify-between items-center">
+      <div class="flex items-center space-x-4">
+        <%= link_to instructor_dashboard_path, class: "text-blue-200 hover:text-white" do %>
+          <svg class="w-5 h-5 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          Dashboard
+        <% end %>
+        <h1 class="text-2xl font-bold">Analytics & Reports</h1>
+      </div>
+      <div class="flex items-center space-x-4">
+        <span class="text-sm">Welcome, <%= current_user.first_name %></span>
+        <%= link_to destroy_user_session_path, data: { "turbo-method": :delete }, 
+            class: "bg-red-600 px-3 py-1 rounded text-sm hover:bg-red-700" do %>
+          Logout
+        <% end %>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container mx-auto p-6">
+    <!-- Overview Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="flex-1">
+            <h3 class="text-sm font-medium text-gray-500">Total Courses</h3>
+            <p class="text-2xl font-bold text-gray-900"><%= @courses.count %></p>
+          </div>
+          <div class="bg-blue-100 p-3 rounded-full">
+            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="flex-1">
+            <h3 class="text-sm font-medium text-gray-500">Total Enrollments</h3>
+            <p class="text-2xl font-bold text-gray-900">
+              <%= @courses.sum { |course| course.enrollments.count } %>
+            </p>
+          </div>
+          <div class="bg-green-100 p-3 rounded-full">
+            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="flex-1">
+            <h3 class="text-sm font-medium text-gray-500">Average Completion</h3>
+            <p class="text-2xl font-bold text-gray-900">
+              <% if @completion_rates.any? %>
+                <%= (@completion_rates.values.sum / @completion_rates.count).round(1) %>%
+              <% else %>
+                0%
+              <% end %>
+            </p>
+          </div>
+          <div class="bg-purple-100 p-3 rounded-full">
+            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="flex-1">
+            <h3 class="text-sm font-medium text-gray-500">Total Revenue</h3>
+            <p class="text-2xl font-bold text-gray-900">$<%= number_with_delimiter(@total_revenue) %></p>
+          </div>
+          <div class="bg-yellow-100 p-3 rounded-full">
+            <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Course Performance -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold mb-4">Course Performance</h3>
+        
+        <% if @courses.any? %>
+          <div class="space-y-4">
+            <% @courses.each do |course| %>
+              <div class="border rounded-lg p-4">
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="font-medium text-gray-900">
+                    <%= link_to course.title, course_path(course), class: "hover:text-blue-600" %>
+                  </h4>
+                  <span class="text-sm <%= course.published? ? 'text-green-600' : 'text-yellow-600' %>">
+                    <%= course.published? ? 'Published' : 'Draft' %>
+                  </span>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span class="text-gray-500">Enrollments:</span>
+                    <span class="font-medium"><%= course.enrollments.count %></span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Sections:</span>
+                    <span class="font-medium"><%= course.sections.count %></span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Completion Rate:</span>
+                    <span class="font-medium"><%= @completion_rates[course.id] || 0 %>%</span>
+                  </div>
+                  <div>
+                    <span class="text-gray-500">Created:</span>
+                    <span class="font-medium"><%= course.created_at.strftime("%b %d, %Y") %></span>
+                  </div>
+                </div>
+
+                <!-- Progress Bar for Completion Rate -->
+                <div class="mt-3">
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="text-gray-500">Completion Progress</span>
+                    <span class="text-gray-500"><%= @completion_rates[course.id] || 0 %>%</span>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-blue-600 h-2 rounded-full" style="width: <%= @completion_rates[course.id] || 0 %>%"></div>
+                  </div>
+                </div>
+
+                <div class="mt-3 flex space-x-2">
+                  <%= link_to course_path(course), class: "text-blue-600 hover:text-blue-800 text-sm" do %>
+                    View Details →
+                  <% end %>
+                  <%= link_to course_enrollments_path(course), class: "text-green-600 hover:text-green-800 text-sm" do %>
+                    View Enrollments →
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-8 text-gray-500">
+            <svg class="w-12 h-12 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            <p class="mb-4">No courses available for analytics.</p>
+            <%= link_to new_course_path, class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" do %>
+              Create Your First Course
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Quick Actions & Insights -->
+      <div class="space-y-6">
+        <!-- Completion Rate Distribution -->
+        <div class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold mb-4">Completion Rate Distribution</h3>
+          
+          <% if @completion_rates.any? %>
+            <% 
+              high_completion = @completion_rates.values.count { |rate| rate >= 80 }
+              medium_completion = @completion_rates.values.count { |rate| rate >= 50 && rate < 80 }
+              low_completion = @completion_rates.values.count { |rate| rate < 50 }
+            %>
+            
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                  <span class="text-sm">High (80%>+)</span>
+                </div>
+                <span class="text-sm font-medium"><%= high_completion %> courses</span>
+              </div>
+              
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="w-4 h-4 bg-yellow-500 rounded mr-2"></div>
+                  <span class="text-sm">Medium (50-79%)</span>
+                </div>
+                <span class="text-sm font-medium"><%= medium_completion %> courses</span>
+              </div>
+              
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="w-4 h-4 bg-red-500 rounded mr-2"></div>
+                  <span class="text-sm">Low (<50%)</span>
+                </div>
+                <span class="text-sm font-medium"><%= low_completion %> courses</span>
+              </div>
+            </div>
+          <% else %>
+            <p class="text-gray-500 text-sm">No completion data available yet.</p>
+          <% end %>
+        </div>
+
+        <!-- Recent Activity Summary -->
+        <div class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold mb-4">Course Status Overview</h3>
+          
+          <% if @courses.any? %>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600">Published Courses</span>
+                <span class="text-sm font-medium text-green-600">
+                  <%= @courses.published.count %> / <%= @courses.count %>
+                </span>
+              </div>
+              
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600">Draft Courses</span>
+                <span class="text-sm font-medium text-yellow-600">
+                  <%= @courses.draft.count %> / <%= @courses.count %>
+                </span>
+              </div>
+              
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600">Courses with Enrollments</span>
+                <span class="text-sm font-medium text-blue-600">
+                  <%= @courses.joins(:enrollments).distinct.count %> / <%= @courses.count %>
+                </span>
+              </div>
+              
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600">Courses with Sections</span>
+                <span class="text-sm font-medium text-purple-600">
+                  <%= @courses.joins(:sections).distinct.count %> / <%= @courses.count %>
+                </span>
+              </div>
+            </div>
+            
+            <div class="mt-4 pt-4 border-t">
+              <div class="text-xs text-gray-500 mb-2">Overall Progress</div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <% published_percentage = @courses.count > 0 ? (@courses.published.count.to_f / @courses.count * 100).round : 0 %>
+                <div class="bg-green-600 h-2 rounded-full" style="width: <%= published_percentage %>%"></div>
+              </div>
+              <div class="text-xs text-gray-500 mt-1"><%= published_percentage %>% of courses published</div>
+            </div>
+          <% else %>
+            <p class="text-gray-500 text-sm">Create courses to see status overview.</p>
+          <% end %>
+        </div>
+
+        <!-- Action Items -->
+        <div class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold mb-4">Recommended Actions</h3>
+          
+          <div class="space-y-3">
+            <% if @courses.draft.any? %>
+              <div class="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
+                <svg class="w-5 h-5 text-yellow-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+                <div>
+                  <p class="text-sm font-medium text-yellow-800">Publish Draft Courses</p>
+                  <p class="text-xs text-yellow-600">You have <%= @courses.draft.count %> draft courses ready to publish</p>
+                </div>
+              </div>
+            <% end %>
+            
+            <% if @courses.left_joins(:sections).where(sections: { id: nil }).any? %>
+              <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+                <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                <div>
+                  <p class="text-sm font-medium text-blue-800">Add Course Content</p>
+                  <p class="text-xs text-blue-600">Some courses need sections and content</p>
+                </div>
+              </div>
+            <% end %>
+            
+            <% if @completion_rates.values.any? { |rate| rate < 50 } %>
+              <div class="flex items-start space-x-3 p-3 bg-red-50 rounded-lg">
+                <svg class="w-5 h-5 text-red-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                </svg>
+                <div>
+                  <p class="text-sm font-medium text-red-800">Improve Low-Performing Courses</p>
+                  <p class="text-xs text-red-600">Some courses have low completion rates</p>
+                </div>
+              </div>
+            <% end %>
+            
+            <% if @courses.empty? %>
+              <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+                <svg class="w-5 h-5 text-green-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                <div>
+                  <p class="text-sm font-medium text-green-800">Create Your First Course</p>
+                  <p class="text-xs text-green-600">Start building your course catalog</p>
+                </div>
+              </div>
+            <% end %>
+          </div>
+          
+          <div class="mt-4 pt-4 border-t">
+            <%= link_to courses_path, class: "w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 block text-center text-sm" do %>
+              Manage All Courses
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Course Analytics Table -->
+    <% if @courses.any? %>
+      <div class="mt-8 bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <h3 class="text-lg font-semibold">Detailed Course Analytics</h3>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Enrollments</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sections</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completion Rate</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <% @courses.each do |course| %>
+                <tr class="hover:bg-gray-50">
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div>
+                      <div class="text-sm font-medium text-gray-900">
+                        <%= link_to course.title, course_path(course), class: "hover:text-blue-600" %>
+                      </div>
+                      <% if course.description.present? %>
+                        <div class="text-sm text-gray-500">
+                          <%= truncate(course.description, length: 60) %>
+                        </div>
+                      <% end %>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= course.published? ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' %>">
+                      <%= course.published? ? 'Published' : 'Draft' %>
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <%= course.enrollments.count %>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <%= course.sections.count %>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <div class="flex-1">
+                        <div class="text-sm font-medium text-gray-900"><%= @completion_rates[course.id] || 0 %>%</div>
+                        <div class="w-16 bg-gray-200 rounded-full h-1.5">
+                          <div class="bg-blue-600 h-1.5 rounded-full" style="width: <%= @completion_rates[course.id] || 0 %>%"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <%= course.created_at.strftime("%b %d, %Y") %>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                    <%= link_to course_path(course), class: "text-blue-600 hover:text-blue-900" do %>
+                      View
+                    <% end %>
+                    <%= link_to edit_course_path(course), class: "text-green-600 hover:text-green-900" do %>
+                      Edit
+                    <% end %>
+                    <%= link_to course_enrollments_path(course), class: "text-purple-600 hover:text-purple-900" do %>
+                      Students
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
