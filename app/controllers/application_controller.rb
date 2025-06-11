@@ -25,11 +25,9 @@ class ApplicationController < ActionController::Base
 
   # Authorization helpers
   def ensure_instructor!
-    unless current_user&.instructor?
-      redirect_to (defined?(root_path) ? root_path : '/'), flash: { error: 'Access denied. Instructor privileges required.' }
-      return false
+    unless current_user.instructor?
+      redirect_to courses_path, alert: "Access denied. Instructor privileges required."
     end
-    true
   end
 
   # UPDATED: Fixed flash syntax
@@ -43,20 +41,18 @@ class ApplicationController < ActionController::Base
 
   # ADDED: Missing method that was being called in controllers
   def ensure_course_owner!(course)
-    unless current_user&.instructor? && course.instructor == current_user
-      redirect_to root_path, flash: { error: 'Access denied. Course owner privileges required.' }
-      return false
+    unless current_user.instructor? && course.instructor == current_user
+      redirect_to courses_path, alert: "You don't have permission to access this course"
     end
-    true
   end
 
   # UPDATED: Fixed flash syntax
   def ensure_enrolled_or_owner!(course)
-    unless current_user&.can_access_course?(course)
-      redirect_to root_path, flash: { error: 'Access denied. You must be enrolled in this course or be the instructor.' }
-      return false
+    
+    current_user.reload
+    unless current_user.can_access_course?(course)
+      redirect_to courses_path, alert: "You don't have access to this course"
     end
-    true
   end
 
   # Helper to find user's enrollment for a course

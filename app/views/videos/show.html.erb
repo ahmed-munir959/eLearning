@@ -22,11 +22,22 @@
   <% end %>
 
   <div class="bg-gray-100 p-4 rounded mb-4">
-    <% if @video.video_file_path.present? %>
-      <video controls class="w-full max-w-4xl">
-        <source src="<%= @video.video_file_path %>" type="video/mp4">
+    <% if @video.video_file.attached? || @video.video_file_path.present? %>
+      <video controls class="w-full max-w-4xl" preload="metadata">
+        <source src="<%= @video.video_url %>" type="video/mp4">
         Your browser does not support the video tag.
       </video>
+      
+      <% if @video.video_file.attached? %>
+        <div class="mt-2 text-sm text-gray-600">
+          <span class="font-medium">File:</span> <%= @video.video_file.filename %>
+          (<%= number_to_human_size(@video.video_file.byte_size) %>)
+        </div>
+      <% elsif @video.video_file_path.present? %>
+        <div class="mt-2 text-sm text-gray-600">
+          <span class="font-medium">Source:</span> External URL
+        </div>
+      <% end %>
     <% else %>
       <p class="text-gray-500">Video file not available.</p>
     <% end %>

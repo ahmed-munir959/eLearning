@@ -1,5 +1,16 @@
 <% content_for :title, "Courses" %>
 
+<!-- Add this temporarily at the top of app/views/courses/index.html.erb -->
+<% if Rails.env.development? && current_user.student? %>
+  <div class="bg-yellow-100 p-4 mb-4 rounded">
+    <h3>Debug Info:</h3>
+    <p>Published Courses: <%= @published_courses&.count || 0 %></p>
+    <p>Enrolled Courses: <%= @enrolled_courses&.count || 0 %></p>
+    <p>Available Courses: <%= @available_courses&.count || 0 %></p>
+    <p>User Enrollments: <%= current_user.enrollments.count %></p>
+  </div>
+<% end %>
+
 <div class="container mx-auto px-4 py-6">
   <div class="flex justify-between items-center mb-6">
     <h1 class="text-2xl font-bold">
@@ -95,7 +106,7 @@
       </div>
     <% end %>
     
-    <% if @available_courses.any? %>
+    <% if defined?(@available_courses) && @available_courses.any? %>
       <div>
         <h2 class="text-xl font-medium mb-4">Available Courses</h2>
         <div class="grid gap-4">
@@ -117,7 +128,7 @@
                 </div>
                 
                 <div class="ml-4">
-                  <%= link_to "Enroll", enroll_course_path(course), method: :post,
+                  <%= button_to "Enroll", enroll_course_path(course), method: :post,
                       class: "bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600" %>
                 </div>
               </div>

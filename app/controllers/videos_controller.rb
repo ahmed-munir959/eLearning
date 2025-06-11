@@ -1,5 +1,6 @@
 # app/controllers/videos_controller.rb
 class VideosController < ApplicationController
+  before_action :authenticate_user!
   before_action :set_course_and_section
   before_action :set_video, only: [:show, :edit, :update, :destroy, :move_up, :move_down, :mark_complete]
   before_action :ensure_instructor_or_enrolled!
@@ -21,6 +22,11 @@ class VideosController < ApplicationController
     if current_user.student?
       @enrollment = find_enrollment(@course)
       
+      unless @enrollment
+        redirect_to root_path, flash: { error: 'You must be enrolled in this course to view videos.' }
+        return
+      end
+      
       # Check if student can access this video
       unless can_access_video?(@video)
         redirect_to [@course, @section], flash: { error: 'You must complete previous videos and quizzes to access this content.' }
@@ -28,10 +34,17 @@ class VideosController < ApplicationController
       end
       
       # Get or create video progress
-      @video_progress = @enrollment.video_progresses.find_or_create_by(video: @video)
+      @video_progress = @enrollment.video_progresses.find_or_initialize_by(
+        video: @video,
+        student: current_user
+      )
+      
+      # Set enrollment if not already set
+      @video_progress.enrollment = @enrollment if @video_progress.enrollment_id.blank?
+      @video_progress.save! if @video_progress.new_record?
       
       # Get related quizzes that appear after this video
-      @quizzes_after = @section.quizzes.where('position_after_video >= ?', @video.position).ordered
+      @quizzes_after = @section.quizzes.where('position_after_video >= ?', @video.position).ordered rescue []
       
       # Navigation
       @next_video = @video.next_video
@@ -56,14 +69,18 @@ class VideosController < ApplicationController
 
   # POST /courses/:course_id/sections/:section_id/videos
   def create
+    clear_alternative_video_source
     @video = @section.videos.build(video_params)
-
+  
     if @video.save
-      redirect_to [@course, @section, @video], flash: { success: 'Video was successfully created.' }
+      redirect_to [@course, @section], flash: { success: 'Video was successfully created.' }
     else
+      # Set default position again if validation fails
+      @video.position = (@section.videos.maximum(:position) || 0) + 1
       render :new, status: :unprocessable_entity
     end
   end
+
 
   # GET /courses/:course_id/sections/:section_id/videos/:id/edit
   def edit
@@ -71,8 +88,9 @@ class VideosController < ApplicationController
 
   # PATCH/PUT /courses/:course_id/sections/:section_id/videos/:id
   def update
+    clear_alternative_video_source
     if @video.update(video_params)
-      redirect_to [@course, @section, @video], flash: { success: 'Video was successfully updated.' }
+      redirect_to [@course, @section], flash: { success: 'Video was successfully updated.' }
     else
       render :edit, status: :unprocessable_entity
     end
@@ -119,7 +137,13 @@ class VideosController < ApplicationController
       return
     end
 
-    @video_progress = @enrollment.video_progresses.find_or_create_by(video: @video)
+    @video_progress = @enrollment.video_progresses.find_or_initialize_by(
+      video: @video,
+      student: current_user
+    )
+    
+    # Set enrollment if not already set
+    @video_progress.enrollment = @enrollment if @video_progress.enrollment_id.blank?
 
     begin
       @video_progress.mark_as_completed!
@@ -128,6 +152,7 @@ class VideosController < ApplicationController
       
       redirect_to [@course, @section, @video], flash: { success: 'Video marked as complete!' }
     rescue => e
+      Rails.logger.error "Failed to mark video as complete: #{e.message}"
       redirect_to [@course, @section, @video], flash: { error: 'Failed to mark video as complete.' }
     end
   end
@@ -137,10 +162,14 @@ class VideosController < ApplicationController
   def set_course_and_section
     @course = Course.find(params[:course_id])
     @section = @course.sections.find(params[:section_id])
+  rescue ActiveRecord::RecordNotFound
+    redirect_to courses_path, flash: { error: 'Course or section not found.' }
   end
 
   def set_video
     @video = @section.videos.find(params[:id])
+  rescue ActiveRecord::RecordNotFound
+    redirect_to [@course, @section], flash: { error: 'Video not found.' }
   end
 
   def ensure_instructor_or_enrolled!
@@ -149,14 +178,41 @@ class VideosController < ApplicationController
     end
   end
 
-  def ensure_course_owner!
-    if current_user.instructor?
-      super(@course)
+  def ensure_instructor!
+    unless current_user.instructor?
+      redirect_to root_path, flash: { error: 'Access denied. Only instructors can perform this action.' }
     end
   end
 
+  def ensure_course_owner!
+    if current_user.instructor?
+      unless @course.instructor == current_user
+        redirect_to courses_path, flash: { error: 'Access denied. You can only manage your own courses.' }
+        return
+      end
+    end
+  end
+
+  def ensure_course_owner_for_video!
+    ensure_course_owner!
+  end
+
+  def find_enrollment(course)
+    current_user.enrollments.find_by(course: course)
+  end
+
   def video_params
-    params.require(:video).permit(:title, :description, :video_file_path, :position)
+    params.require(:video).permit(:title, :description, :video_file_path, :position, :video_file)
+  end
+
+  # Add this new method after video_params
+  def clear_alternative_video_source
+    # If uploading file, clear URL. If providing URL, clear file
+    if params[:video][:video_file].present?
+      params[:video][:video_file_path] = nil
+    elsif params[:video][:video_file_path].present?
+      params[:video][:video_file] = nil
+    end
   end
 
   def find_video_by_position(position)
@@ -201,11 +257,7 @@ class VideosController < ApplicationController
     if completed_videos >= total_videos
       enrollment.mark_as_completed!
     end
+  rescue => e
+    Rails.logger.error "Failed to check course completion: #{e.message}"
   end
-
-  def ensure_course_owner_for_video!
-    ensure_course_owner!(@course)
-  end
-
-
 end

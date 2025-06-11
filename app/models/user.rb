@@ -60,11 +60,12 @@ class User < ApplicationRecord
   end
   
   def enrolled_in?(course)
-    enrolled_courses.include?(course)
+    # Use direct database query instead of association to avoid caching issues
+    Enrollment.where(course: course, student: self).exists?
   end
   
   def can_access_course?(course)
-    instructor? && course.instructor == self || enrolled_in?(course)
+    (instructor? && course.instructor == self) || enrolled_in?(course)
   end
   
   private

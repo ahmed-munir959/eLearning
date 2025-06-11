@@ -25,7 +25,7 @@
   <!-- Main Content -->
   <div class="container mx-auto p-6">
     <!-- Overview Stats -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
       <div class="bg-white rounded-lg shadow p-6">
         <div class="flex items-center">
           <div class="flex-1">
@@ -61,11 +61,7 @@
           <div class="flex-1">
             <h3 class="text-sm font-medium text-gray-500">Average Completion</h3>
             <p class="text-2xl font-bold text-gray-900">
-              <% if @completion_rates.any? %>
-                <%= (@completion_rates.values.sum / @completion_rates.count).round(1) %>%
-              <% else %>
-                0%
-              <% end %>
+              <%= @average_completion %>%
             </p>
           </div>
           <div class="bg-purple-100 p-3 rounded-full">
@@ -75,25 +71,11 @@
           </div>
         </div>
       </div>
-
-      <div class="bg-white rounded-lg shadow p-6">
-        <div class="flex items-center">
-          <div class="flex-1">
-            <h3 class="text-sm font-medium text-gray-500">Total Revenue</h3>
-            <p class="text-2xl font-bold text-gray-900">$<%= number_with_delimiter(@total_revenue) %></p>
-          </div>
-          <div class="bg-yellow-100 p-3 rounded-full">
-            <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
-            </svg>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-      <!-- Course Performance -->
-      <div class="bg-white rounded-lg shadow p-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Course Performance - Takes up 2 columns -->
+      <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold mb-4">Course Performance</h3>
         
         <% if @courses.any? %>
@@ -143,9 +125,7 @@
                   <%= link_to course_path(course), class: "text-blue-600 hover:text-blue-800 text-sm" do %>
                     View Details →
                   <% end %>
-                  <%= link_to course_enrollments_path(course), class: "text-green-600 hover:text-green-800 text-sm" do %>
-                    View Enrollments →
-                  <% end %>
+                  
                 </div>
               </div>
             <% end %>
@@ -163,157 +143,66 @@
         <% end %>
       </div>
 
-      <!-- Quick Actions & Insights -->
-      <div class="space-y-6">
-        <!-- Completion Rate Distribution -->
-        <div class="bg-white rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold mb-4">Completion Rate Distribution</h3>
-          
-          <% if @completion_rates.any? %>
-            <% 
-              high_completion = @completion_rates.values.count { |rate| rate >= 80 }
-              medium_completion = @completion_rates.values.count { |rate| rate >= 50 && rate < 80 }
-              low_completion = @completion_rates.values.count { |rate| rate < 50 }
-            %>
-            
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                  <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
-                  <span class="text-sm">High (80%>+)</span>
-                </div>
-                <span class="text-sm font-medium"><%= high_completion %> courses</span>
-              </div>
-              
-              <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                  <div class="w-4 h-4 bg-yellow-500 rounded mr-2"></div>
-                  <span class="text-sm">Medium (50-79%)</span>
-                </div>
-                <span class="text-sm font-medium"><%= medium_completion %> courses</span>
-              </div>
-              
-              <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                  <div class="w-4 h-4 bg-red-500 rounded mr-2"></div>
-                  <span class="text-sm">Low (<50%)</span>
-                </div>
-                <span class="text-sm font-medium"><%= low_completion %> courses</span>
-              </div>
-            </div>
-          <% else %>
-            <p class="text-gray-500 text-sm">No completion data available yet.</p>
-          <% end %>
-        </div>
-
-        <!-- Recent Activity Summary -->
-        <div class="bg-white rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold mb-4">Course Status Overview</h3>
-          
-          <% if @courses.any? %>
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600">Published Courses</span>
-                <span class="text-sm font-medium text-green-600">
-                  <%= @courses.published.count %> / <%= @courses.count %>
-                </span>
-              </div>
-              
-              <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600">Draft Courses</span>
-                <span class="text-sm font-medium text-yellow-600">
-                  <%= @courses.draft.count %> / <%= @courses.count %>
-                </span>
-              </div>
-              
-              <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600">Courses with Enrollments</span>
-                <span class="text-sm font-medium text-blue-600">
-                  <%= @courses.joins(:enrollments).distinct.count %> / <%= @courses.count %>
-                </span>
-              </div>
-              
-              <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600">Courses with Sections</span>
-                <span class="text-sm font-medium text-purple-600">
-                  <%= @courses.joins(:sections).distinct.count %> / <%= @courses.count %>
-                </span>
-              </div>
+      <!-- Course Status Overview - Takes up 1 column -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold mb-4">Course Status Overview</h3>
+        
+        <% if @courses.any? %>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-600">Published Courses</span>
+              <span class="text-sm font-medium text-green-600">
+                <%= @courses.published.count %> / <%= @courses.published.count %>
+              </span>
             </div>
             
-            <div class="mt-4 pt-4 border-t">
-              <div class="text-xs text-gray-500 mb-2">Overall Progress</div>
-              <div class="w-full bg-gray-200 rounded-full h-2">
-                <% published_percentage = @courses.count > 0 ? (@courses.published.count.to_f / @courses.count * 100).round : 0 %>
-                <div class="bg-green-600 h-2 rounded-full" style="width: <%= published_percentage %>%"></div>
-              </div>
-              <div class="text-xs text-gray-500 mt-1"><%= published_percentage %>% of courses published</div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-600">Draft Courses</span>
+              <span class="text-sm font-medium text-yellow-600">
+                <%= @courses.draft.count %> / <%= @courses.draft.count %>
+              </span>
             </div>
-          <% else %>
-            <p class="text-gray-500 text-sm">Create courses to see status overview.</p>
-          <% end %>
-        </div>
-
-        <!-- Action Items -->
-        <div class="bg-white rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold mb-4">Recommended Actions</h3>
-          
-          <div class="space-y-3">
-            <% if @courses.draft.any? %>
-              <div class="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
-                <svg class="w-5 h-5 text-yellow-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
-                </svg>
-                <div>
-                  <p class="text-sm font-medium text-yellow-800">Publish Draft Courses</p>
-                  <p class="text-xs text-yellow-600">You have <%= @courses.draft.count %> draft courses ready to publish</p>
-                </div>
-              </div>
-            <% end %>
             
-            <% if @courses.left_joins(:sections).where(sections: { id: nil }).any? %>
-              <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
-                <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                </svg>
-                <div>
-                  <p class="text-sm font-medium text-blue-800">Add Course Content</p>
-                  <p class="text-xs text-blue-600">Some courses need sections and content</p>
-                </div>
-              </div>
-            <% end %>
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-600">Courses with Enrollments</span>
+              <span class="text-sm font-medium text-blue-600">
+                <%= @courses.joins(:enrollments).distinct.count %> / <%= @courses.joins(:enrollments).distinct.count %>
+              </span>
+            </div>
             
-            <% if @completion_rates.values.any? { |rate| rate < 50 } %>
-              <div class="flex items-start space-x-3 p-3 bg-red-50 rounded-lg">
-                <svg class="w-5 h-5 text-red-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
-                </svg>
-                <div>
-                  <p class="text-sm font-medium text-red-800">Improve Low-Performing Courses</p>
-                  <p class="text-xs text-red-600">Some courses have low completion rates</p>
-                </div>
-              </div>
-            <% end %>
-            
-            <% if @courses.empty? %>
-              <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
-                <svg class="w-5 h-5 text-green-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                </svg>
-                <div>
-                  <p class="text-sm font-medium text-green-800">Create Your First Course</p>
-                  <p class="text-xs text-green-600">Start building your course catalog</p>
-                </div>
-              </div>
-            <% end %>
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-600">Courses with Sections</span>
+              <span class="text-sm font-medium text-purple-600">
+                <%= @courses.joins(:sections).distinct.count %> / <%= @courses.count %>
+              </span>
+            </div>
           </div>
           
-          <div class="mt-4 pt-4 border-t">
+          <div class="mt-6 pt-4 border-t">
+            <div class="text-xs text-gray-500 mb-2">Publication Progress</div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <% published_percentage = @courses.count > 0 ? (@courses.published.count.to_f / @courses.count * 100).round : 0 %>
+              <div class="bg-green-600 h-2 rounded-full" style="width: <%= published_percentage %>%"></div>
+            </div>
+            <div class="text-xs text-gray-500 mt-1"><%= published_percentage %>% of courses published</div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t">
             <%= link_to courses_path, class: "w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 block text-center text-sm" do %>
               Manage All Courses
             <% end %>
           </div>
-        </div>
+        <% else %>
+          <div class="text-center py-8">
+            <svg class="w-10 h-10 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            <p class="text-gray-500 text-sm mb-4">Create courses to see status overview.</p>
+            <%= link_to new_course_path, class: "bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700" do %>
+              Create Course
+            <% end %>
+          </div>
+        <% end %>
       </div>
     </div>
 

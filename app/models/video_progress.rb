@@ -34,11 +34,23 @@ class VideoProgress < ApplicationRecord
   def course
     enrollment.course
   end
+
+
+  # Override to look up enrollment if enrollment_id wasn’t provided
+  def enrollment
+    # If enrollment_id is present, use it directly
+    return super if enrollment_id.present?
   
+  # Otherwise, find enrollment based on student and video's course
+    student.enrollments.find_by(course: video.course) if student.present? && video.present?
+  end
+
+
+
   private
   
   def student_must_be_enrolled_in_course
-    if enrollment.present? && student.present? && enrollment.student != student
+    if enrollment.present? && student.present? && enrollment.student_id != student_id
       errors.add(:base, "Student must match enrollment")
     end
   end

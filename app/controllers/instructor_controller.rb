@@ -23,9 +23,28 @@ class InstructorController < ApplicationController
     @courses = current_user.courses.includes(:enrollments, :sections)
     @total_revenue = 0 # This would be calculated based on your pricing model
     @completion_rates = calculate_completion_rates
+    @average_completion = calculate_average_completion
   end
 
   private
+
+  def calculate_average_completion
+    courses_with_enrollments = current_user.courses.joins(:enrollments).distinct
+    return 0 if courses_with_enrollments.empty?
+    
+    total_progress = 0
+    total_enrollments = 0
+    
+    courses_with_enrollments.each do |course|
+      course.enrollments.includes(:video_progresses).each do |enrollment|
+        total_progress += enrollment.progress_percentage
+        total_enrollments += 1
+      end
+    end
+    
+    return 0 if total_enrollments == 0
+    (total_progress / total_enrollments).round(1)
+  end
 
   def ensure_instructor!
     unless current_user.instructor?
@@ -33,14 +52,15 @@ class InstructorController < ApplicationController
     end
   end
 
+
   def calculate_completion_rates
     rates = {}
     current_user.courses.each do |course|
-      total_enrollments = course.enrollments.count
-      completed_enrollments = course.enrollments.completed.count
+      enrollments = course.enrollments.includes(:video_progresses)
       
-      if total_enrollments > 0
-        rates[course.id] = (completed_enrollments.to_f / total_enrollments * 100).round(2)
+      if enrollments.any?
+        total_progress = enrollments.sum(&:progress_percentage)
+        rates[course.id] = (total_progress / enrollments.count).round(2)
       else
         rates[course.id] = 0
       end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_06_05_124816) do
+ActiveRecord::Schema[8.0].define(version: 2025_06_10_051656) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -64,6 +64,21 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_05_124816) do
     t.index ["student_id"], name: "index_enrollments_on_student_id"
   end
 
+  create_table "questions", force: :cascade do |t|
+    t.text "content"
+    t.string "question_type"
+    t.integer "position"
+    t.bigint "quiz_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.decimal "points", precision: 5, scale: 2, default: "1.0"
+    t.text "correct_answer"
+    t.text "explanation"
+    t.index ["question_type"], name: "index_questions_on_question_type"
+    t.index ["quiz_id", "position"], name: "index_questions_on_quiz_id_and_position", unique: true
+    t.index ["quiz_id"], name: "index_questions_on_quiz_id"
+  end
+
   create_table "quiz_attempts", force: :cascade do |t|
     t.bigint "student_id", null: false
     t.bigint "quiz_id", null: false
@@ -90,6 +105,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_05_124816) do
     t.bigint "section_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "position"
+    t.index ["section_id", "position"], name: "index_quizzes_on_section_id_and_position", unique: true
     t.index ["section_id"], name: "index_quizzes_on_section_id"
   end
 
@@ -152,6 +169,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_05_124816) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "section_id", null: false
+    t.integer "duration"
     t.index ["section_id"], name: "index_videos_on_section_id"
   end
 
@@ -160,6 +178,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_05_124816) do
   add_foreign_key "courses", "users", column: "instructor_id"
   add_foreign_key "enrollments", "courses"
   add_foreign_key "enrollments", "users", column: "student_id"
+  add_foreign_key "questions", "quizzes"
   add_foreign_key "quiz_attempts", "enrollments"
   add_foreign_key "quiz_attempts", "quizzes"
   add_foreign_key "quiz_attempts", "users", column: "student_id"

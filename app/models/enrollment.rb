@@ -1,4 +1,3 @@
-# app/models/enrollment.rb
 class Enrollment < ApplicationRecord
   # ===== ASSOCIATIONS =====
   belongs_to :student, class_name: 'User'
@@ -14,12 +13,14 @@ class Enrollment < ApplicationRecord
   # Prevent duplicate enrollments
   validates :student_id, uniqueness: { scope: :course_id }
   
-  # Custom validation
+  # Custom validation - TEMPORARILY COMMENTED OUT
   validate :student_must_be_student_role
-  validate :course_must_be_published, on: :create
+  validate :course_must_be_published, on: :create  
   
   # ===== CALLBACKS =====
+  before_validation :set_defaults
   before_create :set_enrolled_at
+  after_create :log_enrollment_creation
   
   # ===== SCOPES =====
   scope :active, -> { where(status: 'active') }
@@ -60,6 +61,10 @@ class Enrollment < ApplicationRecord
     update!(status: 'completed', completed_at: Time.current)
   end
   
+  def video_completed?(video)
+    video_progresses.where(video: video, completed: true).exists?
+  end
+  
   private
   
   def student_must_be_student_role
@@ -73,8 +78,17 @@ class Enrollment < ApplicationRecord
       errors.add(:course, "must be published to enroll")
     end
   end
-  
+
+  def set_defaults
+    self.status = 'active' if status.blank?
+  end
+
   def set_enrolled_at
     self.enrolled_at = Time.current if enrolled_at.blank?
+  end
+  
+  # ADD THIS METHOD FOR DEBUGGING
+  def log_enrollment_creation
+    Rails.logger.info "ENROLLMENT CREATED: User #{student_id} enrolled in Course #{course_id}"
   end
 end

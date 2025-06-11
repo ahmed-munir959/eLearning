@@ -4,22 +4,37 @@ class Quiz < ApplicationRecord
   belongs_to :section
   has_many :quiz_attempts, dependent: :destroy
   has_many :students_who_attempted, through: :quiz_attempts, source: :student
+  has_many :questions, dependent: :destroy
+  has_many :quiz_attempts, dependent: :destroy
   
   # ===== VALIDATIONS =====
   validates :title, presence: true, length: { minimum: 3, maximum: 100 }
   validates :description, presence: true
+  validates :position, presence: true, numericality: { greater_than: 0 }, uniqueness: { scope: :section_id }
   validates :problem_statement, presence: true
   validates :sample_input, :sample_output, presence: true
   validates :position_after_video, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :section_id, presence: true
   
   # ===== SCOPES =====
+  scope :ordered, -> { order(:position) }
   scope :for_section, ->(section) { where(section: section) }
-  scope :ordered, -> { order(:position_after_video) }
   
   # ===== INSTANCE METHODS =====
   def course
     section.course
+  end
+
+  def questions_count
+    questions.count
+  end
+
+  def next_quiz
+    section.quizzes.where('position > ?', position).order(:position).first
+  end
+
+  def previous_quiz
+    section.quizzes.where('position < ?', position).order(:position).last
   end
   
   def attempted_by?(student)

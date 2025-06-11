@@ -1,16 +1,15 @@
-# app/views/videos/edit.html.erb
+<!-- app/views/videos/edit.html.erb -->
 <div class="p-4">
   <div class="mb-4">
-    <h1 class="text-2xl font-bold">Edit Video: <%= @video.title %></h1>
+    <h1 class="text-2xl font-bold">Edit Video</h1>
     <nav class="text-sm text-gray-600">
       <%= link_to @course.title, @course, class: "text-blue-500 hover:underline" %> > 
       <%= link_to @section.title, [@course, @section], class: "text-blue-500 hover:underline" %> > 
-      <%= link_to @video.title, [@course, @section, @video], class: "text-blue-500 hover:underline" %> > 
-      Edit
+      <%= @video.title %>
     </nav>
   </div>
 
-  <%= form_with model: [@course, @section, @video], local: true, class: "space-y-4" do |form| %>
+  <%= form_with model: [@course, @section, @video], local: true, multipart: true, class: "space-y-4" do |form| %>
     <% if @video.errors.any? %>
       <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
         <h4 class="font-bold">Please fix the following errors:</h4>
@@ -32,10 +31,89 @@
       <%= form.text_area :description, rows: 4, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
     </div>
 
-    <div>
-      <%= form.label :video_file_path, "Video File Path/URL", class: "block text-sm font-medium text-gray-700" %>
-      <%= form.text_field :video_file_path, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
-      <p class="mt-1 text-sm text-gray-500">Enter the path or URL to your video file</p>
+    <!-- Current Video Display -->
+    <% if @video.has_video? %>
+      <div class="bg-blue-50 p-4 rounded-lg">
+        <h3 class="text-lg font-medium text-gray-900 mb-2">Current Video</h3>
+        <% if @video.video_file.attached? %>
+          <div class="flex items-center space-x-2">
+            <span class="text-sm text-gray-600">📁 Uploaded file:</span>
+            <span class="text-sm font-medium"><%= @video.video_file.filename %></span>
+            <span class="text-xs text-gray-500">(<%= number_to_human_size(@video.video_file.byte_size) %>)</span>
+          </div>
+        <% elsif @video.video_file_path.present? %>
+          <div class="flex items-center space-x-2">
+            <span class="text-sm text-gray-600">🔗 URL:</span>
+            <span class="text-sm font-medium break-all"><%= truncate(@video.video_file_path, length: 50) %></span>
+          </div>
+        <% end %>
+        
+        <video controls class="mt-3 max-w-md" preload="metadata">
+          <source src="<%= @video.video_url %>" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    <% end %>
+
+    <!-- Video Upload Section -->
+    <div class="bg-gray-50 p-4 rounded-lg">
+      <h3 class="text-lg font-medium text-gray-900 mb-4">
+        <%= @video.has_video? ? 'Replace Video Source' : 'Video Source' %>
+      </h3>
+      
+      <!-- Upload Options Toggle -->
+      <div class="flex space-x-4 mb-4">
+        <label class="flex items-center">
+          <input type="radio" name="upload_type" value="file" class="mr-2" id="upload_file_radio">
+          <span class="text-sm font-medium text-gray-700">Upload Video File</span>
+        </label>
+        <label class="flex items-center">
+          <input type="radio" name="upload_type" value="url" class="mr-2" id="upload_url_radio">
+          <span class="text-sm font-medium text-gray-700">Video URL</span>
+        </label>
+        <label class="flex items-center">
+          <input type="radio" name="upload_type" value="keep" class="mr-2" id="keep_current_radio" <%= 'checked' if @video.has_video? %>>
+          <span class="text-sm font-medium text-gray-700">Keep Current</span>
+        </label>
+      </div>
+
+      <!-- File Upload Section -->
+      <div id="file_upload_section" class="hidden">
+        <%= form.label :video_file, "Upload New Video File", class: "block text-sm font-medium text-gray-700 mb-2" %>
+        <%= form.file_field :video_file, 
+            accept: "video/mp4,video/mov,video/avi,video/webm,video/mpeg,video/quicktime", 
+            class: "block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100",
+            data: { max_size: 500 * 1024 * 1024 } %>
+        <p class="mt-2 text-sm text-gray-500">
+          Supported formats: MP4, MOV, AVI, WebM, MPEG. Maximum size: 500MB
+        </p>
+        
+        <!-- File Upload Progress Bar (initially hidden) -->
+        <div id="upload_progress" class="hidden mt-3">
+          <div class="bg-blue-200 rounded-full h-2">
+            <div id="progress_bar" class="bg-blue-600 h-2 rounded-full" style="width: 0%"></div>
+          </div>
+          <p class="text-xs text-gray-600 mt-1">Uploading... <span id="progress_text">0%</span></p>
+        </div>
+      </div>
+
+      <!-- URL Input Section -->
+      <div id="url_input_section" class="hidden">
+        <%= form.label :video_file_path, "Video URL", class: "block text-sm font-medium text-gray-700 mb-2" %>
+        <%= form.url_field :video_file_path, 
+            placeholder: "https://example.com/video.mp4", 
+            class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+        <p class="mt-2 text-sm text-gray-500">
+          Enter a direct link to your video file or streaming URL (YouTube, Vimeo, etc.)
+        </p>
+      </div>
+
+      <!-- Keep Current Section -->
+      <div id="keep_current_section" <%= 'class="hidden"' unless @video.has_video? %>>
+        <p class="text-sm text-gray-600">
+          The current video source will be preserved.
+        </p>
+      </div>
     </div>
 
     <div>
@@ -45,9 +123,97 @@
     </div>
 
     <div class="flex space-x-4">
-      <%= form.submit "Update Video", class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
+      <%= form.submit "Update Video", class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600", id: "submit_button" %>
       <%= link_to "Cancel", [@course, @section, @video], class: "bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600" %>
-      <%= link_to "View Video", [@course, @section, @video], class: "text-blue-500 hover:underline" %>
     </div>
   <% end %>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const fileRadio = document.getElementById('upload_file_radio');
+  const urlRadio = document.getElementById('upload_url_radio');
+  const keepRadio = document.getElementById('keep_current_radio');
+  const fileSection = document.getElementById('file_upload_section');
+  const urlSection = document.getElementById('url_input_section');
+  const keepSection = document.getElementById('keep_current_section');
+  const fileInput = document.querySelector('#video_video_file');
+  const urlInput = document.querySelector('#video_video_file_path');
+  const submitButton = document.getElementById('submit_button');
+  const progressDiv = document.getElementById('upload_progress');
+  const progressBar = document.getElementById('progress_bar');
+  const progressText = document.getElementById('progress_text');
+
+  // Toggle between different video source options
+  function toggleSections() {
+    fileSection.classList.add('hidden');
+    urlSection.classList.add('hidden');
+    keepSection.classList.add('hidden');
+    
+    if (fileRadio.checked) {
+      fileSection.classList.remove('hidden');
+      urlInput.value = '';
+    } else if (urlRadio.checked) {
+      urlSection.classList.remove('hidden');
+      fileInput.value = '';
+    } else if (keepRadio.checked) {
+      keepSection.classList.remove('hidden');
+      fileInput.value = '';
+      urlInput.value = '';
+    }
+  }
+
+  fileRadio.addEventListener('change', toggleSections);
+  urlRadio.addEventListener('change', toggleSections);
+  keepRadio.addEventListener('change', toggleSections);
+
+  // Initialize the correct section
+  toggleSections();
+
+  // File upload progress simulation
+  fileInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      // Check file size (500MB limit)
+      if (file.size > 500 * 1024 * 1024) {
+        alert('File size must be less than 500MB');
+        this.value = '';
+        return;
+      }
+
+      // Show progress bar
+      progressDiv.classList.remove('hidden');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Processing...';
+
+      // Simulate upload progress
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.random() * 10;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(interval);
+          submitButton.disabled = false;
+          submitButton.textContent = 'Update Video';
+        }
+        progressBar.style.width = progress + '%';
+        progressText.textContent = Math.round(progress) + '%';
+      }, 200);
+    }
+  });
+
+  // Form validation
+  const form = document.querySelector('form');
+  form.addEventListener('submit', function(e) {
+    const hasFile = fileInput.files.length > 0;
+    const hasUrl = urlInput.value.trim() !== '';
+    const keepCurrent = keepRadio.checked;
+    
+    if (!hasFile && !hasUrl && !keepCurrent) {
+      e.preventDefault();
+      alert('Please select a video source option');
+      return false;
+    }
+  });
+});
+</script>

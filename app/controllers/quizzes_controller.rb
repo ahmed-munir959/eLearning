@@ -49,13 +49,20 @@ class QuizzesController < ApplicationController
   # GET /courses/:course_id/sections/:section_id/quizzes/new
   def new
     @quiz = @section.quizzes.build
-    # Set default position
+    # Set default position for quiz ordering within section
+    @quiz.position = (@section.quizzes.maximum(:position) || 0) + 1
+    # Set default position_after_video
     @quiz.position_after_video = (@section.quizzes.maximum(:position_after_video) || 0) + 1
   end
 
   # POST /courses/:course_id/sections/:section_id/quizzes
   def create
     @quiz = @section.quizzes.build(quiz_params)
+    
+    # Set position if not provided
+    if @quiz.position.blank?
+      @quiz.position = (@section.quizzes.maximum(:position) || 0) + 1
+    end
 
     if @quiz.save
       redirect_to [@course, @section, @quiz], flash: { success: 'Quiz was successfully created.' }
@@ -179,7 +186,7 @@ class QuizzesController < ApplicationController
 
   def quiz_params
     params.require(:quiz).permit(:title, :description, :problem_statement, 
-                                 :sample_input, :sample_output, :position_after_video)
+                                 :sample_input, :sample_output, :position_after_video, :position)
   end
 
   def can_student_attempt_quiz?
