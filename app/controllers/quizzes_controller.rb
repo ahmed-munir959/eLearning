@@ -98,20 +98,20 @@ class QuizzesController < ApplicationController
   # POST /courses/:course_id/sections/:section_id/quizzes/:id/attempt
   def attempt
     return redirect_to_enrollment_required unless current_user.student?
-
+  
     prerequisite_check = check_quiz_prerequisites
     unless prerequisite_check[:can_attempt]
       redirect_to [@course, @section, @quiz], 
                   flash: { error: prerequisite_check[:message] }
       return
     end
-
+  
     # Find or create quiz attempt
     @quiz_attempt = @quiz.quiz_attempts.find_or_initialize_by(
       student: current_user,
       enrollment: @enrollment
     )
-
+  
     if @quiz_attempt.persisted? && @quiz_attempt.attempted?
       redirect_to [@course, @section, @quiz], 
                   flash: { warning: 'You have already attempted this quiz.' }
@@ -186,7 +186,7 @@ class QuizzesController < ApplicationController
 
   def quiz_params
     params.require(:quiz).permit(:title, :description, :problem_statement, 
-                                 :sample_input, :sample_output, :position_after_video, :position)
+                                 :sample_input, :sample_output, :position_after_video, :position, :constraints)
   end
 
   def can_student_attempt_quiz?

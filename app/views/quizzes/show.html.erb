@@ -115,7 +115,7 @@
       
       <% if @can_attempt %>
         <div class="mb-4">
-          <%= link_to "Start Quiz Attempt", attempt_course_section_quiz_path(@course, @section, @quiz), 
+          <%= button_to "Start Quiz Attempt", attempt_course_section_quiz_path(@course, @section, @quiz), 
               method: :post, 
               class: "bg-green-500 text-white px-6 py-2 rounded hover:bg-green-600" %>
         </div>

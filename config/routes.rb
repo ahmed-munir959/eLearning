@@ -54,7 +54,7 @@ Rails.application.routes.draw do
         end
 
         # Nested quiz_attempts routes (all except :edit)
-        resources :quiz_attempts, except: [:edit]
+        resources :quiz_attempts, except: [:index, :new]
       end
     end
 

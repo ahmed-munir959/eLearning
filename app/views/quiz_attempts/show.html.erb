@@ -1,20 +1,20 @@
-<!-- app/views/quiz_attempts/show.html.erb -->
 <div class="container mx-auto px-4 py-6">
   <div class="mb-6">
     <nav class="text-sm breadcrumbs mb-4">
-      <%= link_to "Courses", courses_path, class: "text-blue-600 hover:underline" %> >
-      <%= link_to @course.title, @course, class: "text-blue-600 hover:underline" %> >
-      <%= link_to @section.title, [@course, @section], class: "text-blue-600 hover:underline" %> >
-      <%= link_to @quiz.title, [@course, @section, @quiz], class: "text-blue-600 hover:underline" %> >
+      <%= link_to "Courses", courses_path, class: "text-blue-600 hover:underline" %> &gt;
+      <%= link_to @course.title, @course, class: "text-blue-600 hover:underline" %> &gt;
+      <%= link_to @section.title, [@course, @section], class: "text-blue-600 hover:underline" %> &gt;
+      <%= link_to "Quizzes", [@course, @section, :quizzes], class: "text-blue-600 hover:underline" %> &gt;
+      <%= link_to @quiz.title, [@course, @section, @quiz], class: "text-blue-600 hover:underline" %> &gt;
       Quiz Attempt
     </nav>
-    
+
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-3xl font-bold mb-2"><%= @quiz.title %></h1>
-        <p class="text-gray-600"><%= @quiz.description %></p>
+        <h1 class="text-3xl font-bold mb-2"><%= @quiz.title %> - Attempt</h1>
+        <p class="text-gray-600"><%= @quiz.description if @quiz.description.present? %></p>
       </div>
-      
+
       <div class="text-right">
         <% if @quiz_attempt.attempted? %>
           <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-green-100 text-green-800">
@@ -40,27 +40,27 @@
         <div class="space-y-4">
           <div>
             <h4 class="font-medium text-gray-700">Description:</h4>
-            <p class="text-gray-600 mt-1"><%= simple_format(@quiz.problem_statement) %></p>
+            <div class="text-gray-600 mt-1 whitespace-pre-wrap"><%= @quiz.problem_statement %></div>
           </div>
-          
+
           <% if @quiz.sample_input.present? %>
             <div>
               <h4 class="font-medium text-gray-700">Sample Input:</h4>
               <pre class="bg-gray-100 p-3 rounded text-sm mt-1"><%= @quiz.sample_input %></pre>
             </div>
           <% end %>
-          
+
           <% if @quiz.sample_output.present? %>
             <div>
               <h4 class="font-medium text-gray-700">Expected Output:</h4>
               <pre class="bg-gray-100 p-3 rounded text-sm mt-1"><%= @quiz.sample_output %></pre>
             </div>
           <% end %>
-          
-          <% if @quiz.constraints.present? %>
+
+          <% if @quiz.respond_to?(:constraints) && @quiz.constraints.present? %>
             <div>
               <h4 class="font-medium text-gray-700">Constraints:</h4>
-              <p class="text-gray-600 mt-1"><%= simple_format(@quiz.constraints) %></p>
+              <div class="text-gray-600 mt-1 whitespace-pre-wrap"><%= @quiz.constraints %></div>
             </div>
           <% end %>
         </div>
@@ -75,7 +75,7 @@
           <div class="p-6 border-b">
             <h2 class="text-xl font-semibold">Submission Results</h2>
           </div>
-          
+
           <div class="p-6 space-y-6">
             <!-- Execution Status -->
             <div>
@@ -122,29 +122,66 @@
         <div class="bg-white rounded-lg shadow-md">
           <div class="p-6 border-b">
             <h2 class="text-xl font-semibold">Code Editor</h2>
-            <p class="text-gray-600 mt-1">Write your solution below and submit when ready.</p>
+            <p class="text-gray-600 mt-1">Write your solution below. You can run your code to test it before submitting.</p>
           </div>
-          
-          <%= form_with model: [@course, @section, @quiz, @quiz_attempt], local: true, class: "p-6" do |form| %>
+
+          <%= form_with model: [@course, @section, @quiz, @quiz_attempt], 
+                        url: course_section_quiz_quiz_attempt_path(@course, @section, @quiz, @quiz_attempt),
+                        method: :patch, local: false, id: "code-form", class: "p-6" do |form| %>
             <div class="mb-6">
               <%= form.label :submitted_code, "Your Code:", class: "block text-sm font-medium text-gray-700 mb-2" %>
               <%= form.text_area :submitted_code, 
                                  rows: 20, 
-                                 class: "w-full p-4 border border-gray-300 rounded-lg font-mono text-sm bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500",
-                                 placeholder: "Write your code here..." %>
+                                 class: "w-full p-4 border border-gray-300 rounded-lg font-mono text-sm bg-gray-900 text-green-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500",
+                                 placeholder: "# Write your Ruby code here\nputs 'Hello World'", 
+                                 id: "code-editor" %>
             </div>
-            
-            <div class="flex gap-4">
-              <%= form.submit "Submit Solution", 
-                              class: "bg-green-500 text-white px-6 py-2 rounded hover:bg-green-600 font-medium" %>
-              
+            <div class="flex gap-4 mb-6">
+              <%= button_to "Run Code", "#", 
+                            type: "button", 
+                            id: "run-code-btn",
+                            class: "bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600 font-medium" %>
+
+              <%= form.submit "Submit Final Answer", 
+                              class: "bg-green-500 text-white px-6 py-2 rounded hover:bg-green-600 font-medium",
+                              id: "submit-btn", disabled: true %>
+
               <%= button_to "Save Draft", [@course, @section, @quiz, @quiz_attempt], 
                             method: :patch,
                             params: { quiz_attempt: { submitted_code: "" } },
-                            class: "bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600 font-medium",
+                            class: "bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600 font-medium",
                             form_class: "inline",
-                            onclick: "this.form.querySelector('input[name=\"quiz_attempt[submitted_code]\"]').value = document.querySelector('textarea').value; return true;" %>
+                            onclick: "this.form.querySelector('input[name=\"quiz_attempt[submitted_code]\"]').value = document.querySelector('#code-editor').value; return true;" %>
             </div>
+
+            <!-- Output Section -->
+            <div id="output-section" class="hidden">
+              <h3 class="text-lg font-semibold mb-3">Output:</h3>
+              <pre id="code-output" class="bg-gray-100 p-4 rounded-lg text-sm min-h-24 overflow-x-auto"></pre>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <!-- Next Video Section -->
+      <% next_video = @section.videos.where('position > ?', @quiz.position_after_video).order(:position).first if defined?(@section) && @section&.videos %>
+      <% if next_video %>
+        <div class="mt-6 bg-white rounded-lg shadow-md p-6">
+          <h3 class="text-lg font-semibold mb-4">Next Step</h3>
+          <% if @quiz_attempt.attempted? %>
+            <%= link_to "Next Video: #{next_video.title}", 
+                        [@course, @section, next_video], 
+                        id: "next-video-btn",
+                        class: "bg-purple-500 text-white px-6 py-2 rounded hover:bg-purple-600 font-medium" %>
+            <p class="text-sm text-gray-500 mt-2">Great!
+ Continue to the next video.</p>
+          <% else %>
+            <%= link_to "Next Video: #{next_video.title}", 
+                        [@course, @section, next_video], 
+                        id: "next-video-btn",
+                        class: "bg-purple-500 text-white px-6 py-2 rounded hover:bg-purple-600 opacity-50 cursor-not-allowed font-medium",
+                        onclick: "return false;" %>
+            <p class="text-sm text-gray-500 mt-2">Complete and submit your code to unlock the next video.</p>
           <% end %>
         </div>
       <% end %>
@@ -153,12 +190,12 @@
       <div class="mt-6 flex gap-4">
         <%= link_to "Back to Quiz", [@course, @section, @quiz], 
                     class: "bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600" %>
-        
+
         <% if current_user.student? %>
           <%= link_to "All My Attempts", [@course, @section, @quiz, :quiz_attempts], 
                       class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" %>
         <% end %>
-        
+
         <% if current_user.instructor? && current_user == @course.instructor %>
           <%= link_to "All Student Attempts", [@course, @section, @quiz, :quiz_attempts], 
                       class: "bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600" %>
@@ -169,20 +206,74 @@
 </div>
 
 <script>
-  
   document.addEventListener('DOMContentLoaded', function() {
+    const runCodeBtn = document.getElementById('run-code-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const nextVideoBtn = document.getElementById('next-video-btn');
+    const outputSection = document.getElementById('output-section');
+    const codeOutput = document.getElementById('code-output');
+    const codeEditor = document.getElementById('code-editor');
     const textarea = document.querySelector('textarea[name="quiz_attempt[submitted_code]"]');
     const saveButton = document.querySelector('button[onclick*="Save Draft"]');
-    
+
+    // Auto-save functionality
     if (textarea && saveButton) {
       let saveTimeout;
-      
+
       textarea.addEventListener('input', function() {
         clearTimeout(saveTimeout);
         saveTimeout = setTimeout(function() {
-          
           console.log('Auto-saving draft...');
-        }, 5000); 
+          // You can implement actual auto-save AJAX call here
+        }, 5000);
+      });
+    }
+
+    // Run Code functionality
+    if (runCodeBtn && codeEditor) {
+      runCodeBtn.addEventListener('click', function() {
+        const code = codeEditor.value;
+
+        if (!code.trim()) {
+          alert('Please write some code first!');
+          return;
+        }
+
+        // Show loading state
+        runCodeBtn.textContent = 'Running...';
+        runCodeBtn.disabled = true;
+
+        // Make AJAX request to run code
+        fetch('<%= course_section_quiz_quiz_attempt_path(@course, @section, @quiz, @quiz_attempt) %>', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+          },
+          body: JSON.stringify({
+            quiz_attempt: { submitted_code: code },
+            action_type: 'run'
+          })
+        })
+          .then(response => response.json())
+          .then(data => {
+            // Show output
+            outputSection.classList.remove('hidden');
+            codeOutput.textContent = data.output || data.error || 'No output';
+
+            // Enable submit and next video buttons
+            if (submitBtn) submitBtn.disabled = false;
+
+            // Reset run button
+            runCodeBtn.textContent = 'Run Code';
+            runCodeBtn.disabled = false;
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            alert('Error running code. Please try again.');
+            runCodeBtn.textContent = 'Run Code';
+            runCodeBtn.disabled = false;
+          });
       });
     }
   });

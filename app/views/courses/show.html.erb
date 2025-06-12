@@ -165,13 +165,7 @@
                           <%= link_to quiz.title, course_section_quiz_path(@course, section, quiz), 
                               class: "text-blue-600 hover:text-blue-800" %>
                         </div>
-                        <span class="text-sm text-gray-500">
-                          <% if quiz_attempt&.attempted? %>
-                            Score: <%= quiz_attempt.score %>%
-                          <% else %>
-                            Not attempted
-                          <% end %>
-                        </span>
+                        
                       </div>
                     <% end %>
                   </div>
